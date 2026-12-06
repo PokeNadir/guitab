@@ -11,8 +11,10 @@ __pycache__/
 /web/vendor/generaluser/
 /web/vendor/musescore/
 
+# local copy of the built application
+/guitab.exe
+/Guitab.exe
+
 # tooling
 /web/dev/shots/
 *_tab/
-/guitab/static/vendor/generaluser/
-/guitab/static/vendor/musescore/
