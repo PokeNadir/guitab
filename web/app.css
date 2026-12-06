@@ -21,6 +21,7 @@
   --on-accent: #ffffff;
   --accent-veil: rgba(10, 128, 70, .12);
   --shade: rgba(0, 0, 0, .22);
+  --scrim: rgba(0, 0, 0, .5);  /* voile derrière une fenêtre, un panneau, la visite guidée */
   --danger-ink: #8c1d18; --danger-bg: #fdeceb; --danger-line: #f0b9b4;
   --warn-ink: #6a4a00; --warn-bg: #fff5d9; --warn-line: #ead089;
   --info-ink: #2b2b2b; --info-bg: #f0f0f0; --info-line: #dcdcdc;
@@ -258,12 +259,12 @@ dialog.welcome { width: min(480px, calc(100vw - 32px)); }
 .welcome .langs .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-press); font-weight: 600; }
 .welcome .dialog-actions { margin-top: 16px; }
 /* visite guidée : un halo sur la commande dont on parle, le reste de la fenêtre s'assombrit */
-.coach-ring { position: fixed; z-index: 60; pointer-events: none; border-radius: 12px; outline: 2px solid var(--accent);
-  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .55); transition: top .25s var(--ease), left .25s var(--ease), width .25s var(--ease), height .25s var(--ease); }
+.coach-ring { position: fixed; z-index: 60; pointer-events: none; border-radius: 14px; outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 200vmax var(--scrim); transition: top .25s var(--ease), left .25s var(--ease), width .25s var(--ease), height .25s var(--ease); }
 .coach-card { position: fixed; z-index: 61; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; background: var(--raised); color: var(--ink);
   border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -16px var(--shade); transition: top .25s var(--ease), left .25s var(--ease); }
 .coach-card .count { font-size: 13px; color: var(--ink-3); }
-.coach-card h2 { font-size: 18px; font-weight: 650; margin-top: 2px; }
+.coach-card h2 { font-size: 15px; font-weight: 650; margin-top: 2px; }
 .coach-card #coachText { margin-top: 6px; color: var(--ink-2); }
 .coach-card .dialog-actions { margin-top: 14px; }
 .at-selection div { background: var(--accent-veil); }
@@ -295,15 +296,15 @@ body.focus .position { font-size: 28px; min-width: 240px; }
 body.focus .scorebar .inline { font-size: 15px; }
 
 /* ---------------------------------------------------------------- dépôt par glisser */
-.scrim { display: none; position: fixed; inset: 0; z-index: 19; background: rgba(0, 0, 0, .5); }
+.scrim { display: none; position: fixed; inset: 0; z-index: 19; background: var(--scrim); }
 .dragveil { position: fixed; inset: 12px; z-index: 50; display: grid; place-items: center; pointer-events: none;
-  background: var(--accent-veil); border: 2px dashed var(--accent); border-radius: 12px;
+  background: var(--accent-veil); border: 2px dashed var(--accent); border-radius: 14px;
   font-size: 22px; font-weight: 600; color: var(--accent-press); }
 
 /* ---------------------------------------------------------------- fenêtres */
 dialog { background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px;
   width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); box-shadow: 0 24px 60px -20px var(--shade); }
-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+dialog::backdrop { background: var(--scrim); }
 dialog h2 { font-size: 22px; font-weight: 650; }
 dialog h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
 dialog ul { padding-left: 18px; margin: 0; color: var(--ink-2); }
