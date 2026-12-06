@@ -651,6 +651,7 @@ function initAlphaTab() {
   loadedBank = soundChoice().bank;
   api.postRenderFinished.on(drawFinished);
   api.beatMouseDown.on(beat => { openBeat(beat); });
+  api.playbackRangeChanged.on(e => showSelection(!!e.playbackRange));
   api.scoreLoaded.on(score => { totalBars = score.masterBars.length; showPosition(1); applyInstrument(); });
   api.playedBeatChanged.on(beat => showPosition(beat.voice.bar.index + 1));
   api.playerReady.on(() => { $('play').disabled = false; $('stop').disabled = false; });
@@ -659,7 +660,7 @@ function initAlphaTab() {
     api.settings.player.scrollMode = e.state === 1 ? alphaTab.ScrollMode.Continuous : alphaTab.ScrollMode.Off;
     api.updateSettings();
   });
-  api.playerStateChanged.on(e => { $('play').classList.toggle('is-playing', e.state === 1); put($('playLabel'), M(e.state === 1 ? 'player.pause' : 'player.play')); });
+  api.playerStateChanged.on(e => { if (e.state === 1) coachDid('play'); $('play').classList.toggle('is-playing', e.state === 1); put($('playLabel'), M(e.state === 1 ? 'player.pause' : 'player.play')); });
   api.error.on(() => { drawFinished(); if (!state.imported) selectTab('ascii'); showError(M(state.imported ? 'error.import_invalid' : 'msg.render')); });
 }
 // ------------------------------------------------------------------ retouche des notes
@@ -756,6 +757,20 @@ $('origSeek').addEventListener('input', e => { original.currentTime = +e.target.
 $('speed').addEventListener('change', e => { if (api) api.playbackSpeed = +e.target.value; });
 $('metronome').addEventListener('change', e => { if (api) api.metronomeVolume = e.target.checked ? 1 : 0; });
 $('loop').addEventListener('change', e => { if (api) api.isLooping = e.target.checked; });
+// Un passage sélectionné en glissant sur la partition est rejoué en boucle.
+function showSelection(selected) {
+  $('selClear').hidden = !selected;
+  if (!selected) return;
+  $('loop').checked = true; api.isLooping = true;
+  coachDid('select');
+}
+function clearSelection() {
+  if (!api) return;
+  api.playbackRange = null;
+  if (api.clearPlaybackRangeHighlight) api.clearPlaybackRangeHighlight();
+  $('selClear').hidden = true; $('loop').checked = false; api.isLooping = false;
+}
+$('selClear').addEventListener('click', clearSelection);
 $('zoom').addEventListener('change', e => {
   if (!api || drawing) return;
   api.settings.display.scale = +e.target.value;
@@ -899,8 +914,7 @@ I18N.onChange(translatePage);
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   setOptions({ ...info.defaults, ...(saved && saved.options) });
-  if (info.setup_needed) openSetup();
-  welcomeIfFirstLaunch();
+  welcomeIfFirstLaunch(() => { if (info.setup_needed) openSetup(); });
   if (saved && saved.sensitivity) setParams({ sensitivity: saved.sensitivity });
   // reprise après un rechargement de la page
   let last = null;

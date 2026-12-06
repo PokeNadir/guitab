@@ -253,14 +253,20 @@ p.help { margin-bottom: 10px; }
 body.editing #score { cursor: pointer; }
 dialog.narrow { width: min(380px, calc(100vw - 32px)); }
 dialog.welcome { width: min(480px, calc(100vw - 32px)); }
-.welcome .count { margin: 0; font-size: 13px; color: var(--ink-3); }
-.welcome .count:not([hidden]) + h2 { margin-top: 4px; }
-.welcome #welcomeText { margin-top: 10px; min-height: 6.2em; }
 .welcome .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .welcome .langs .btn { height: 44px; justify-content: flex-start; }
 .welcome .langs .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-press); font-weight: 600; }
-.welcome .langs:not([hidden]) ~ .dialog-actions { margin-top: 16px; }
-.welcome:has(.langs:not([hidden])) #welcomeText { min-height: 0; }
+.welcome .dialog-actions { margin-top: 16px; }
+/* visite guidée : un halo sur la commande dont on parle, le reste de la fenêtre s'assombrit */
+.coach-ring { position: fixed; z-index: 60; pointer-events: none; border-radius: 12px; outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .55); transition: top .25s var(--ease), left .25s var(--ease), width .25s var(--ease), height .25s var(--ease); }
+.coach-card { position: fixed; z-index: 61; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; background: var(--raised); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -16px var(--shade); transition: top .25s var(--ease), left .25s var(--ease); }
+.coach-card .count { font-size: 13px; color: var(--ink-3); }
+.coach-card h2 { font-size: 18px; font-weight: 650; margin-top: 2px; }
+.coach-card #coachText { margin-top: 6px; color: var(--ink-2); }
+.coach-card .dialog-actions { margin-top: 14px; }
+.at-selection div { background: var(--accent-veil); }
 dialog p { margin-top: 6px; color: var(--ink-2); }
 dialog .help { margin-top: 12px; }
 .strings { display: grid; gap: 6px; margin-top: 14px; }

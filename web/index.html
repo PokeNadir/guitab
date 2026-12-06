@@ -77,6 +77,7 @@
       </select></label>
     <label class="toggle"><input type="checkbox" id="metronome"><span data-i18n="player.metronome">Métronome</span></label>
     <label class="toggle"><input type="checkbox" id="loop"><span data-i18n="player.loop">Boucle</span></label>
+    <button type="button" class="btn" id="selClear" data-i18n="player.selection" hidden>Tout rejouer</button>
     <div class="original" id="original" hidden>
       <button type="button" class="btn" id="origPlay" title="Écouter le morceau d'origine" data-i18n-attr="title:player.originalTitle">
         <svg class="icon i-play"><use href="#i-play"/></svg><svg class="icon i-pause"><use href="#i-pause"/></svg><span data-i18n="player.original">Original</span></button>
@@ -358,6 +359,7 @@
     <li data-i18n="help.know.1">Tout se passe sur votre ordinateur ; seul le téléchargement YouTube utilise Internet.</li>
     <li data-i18n="help.know.2">Toutes vos tablatures restent dans « Mes tablatures », sur votre disque.</li>
     <li data-i18n="help.know.3">Sur une guitare seule, Guitab note une partie des effets de jeu : accords égrenés, harmoniques, frappes (X), notes liées. Il en manque, et il ne note ni bends ni vibrato.</li>
+    <li data-i18n="help.know.5">Pour travailler un passage, faites glisser la souris sur ses notes : il est rejoué en boucle.</li>
     <li data-i18n="help.know.4">Une note fausse ? « Modifier les notes », puis cliquez sur le temps à corriger. Changer ensuite un réglage reconstruit la tablature et efface ces retouches.</li>
   </ul>
   <p class="dialog-actions"><button type="button" class="btn" id="openWelcome" data-i18n="tour.replay">Revoir la présentation</button>
@@ -382,21 +384,30 @@
 </dialog>
 
 <dialog id="tour" class="welcome" aria-labelledby="welcomeTitle">
-  <p class="count" id="welcomeCount" hidden></p>
-  <h2 id="welcomeTitle">Choisissez votre langue</h2>
-  <p id="welcomeText"></p>
+  <h2 id="welcomeTitle" data-i18n="tour.language.title">Choisissez votre langue</h2>
+  <p data-i18n="tour.language.text">Vous pourrez la changer à tout moment, en haut de la fenêtre.</p>
   <div class="langs" id="welcomeLangs">
     <button type="button" class="btn" value="fr" lang="fr">Français</button><button type="button" class="btn" value="en" lang="en">English</button>
     <button type="button" class="btn" value="es" lang="es">Español</button><button type="button" class="btn" value="pt" lang="pt">Português</button>
     <button type="button" class="btn" value="de" lang="de">Deutsch</button><button type="button" class="btn" value="ja" lang="ja">日本語</button>
   </div>
-  <div class="dialog-actions">
-    <button type="button" class="btn ghost" id="welcomeSkip" data-i18n="tour.skip">Passer</button>
-    <span class="grow"></span>
-    <button type="button" class="btn" id="welcomeBack" data-i18n="tour.back" hidden>Retour</button>
-    <button type="button" class="btn primary" id="welcomeNext" hidden>Suivant</button>
-  </div>
+  <div class="dialog-actions"><button type="button" class="btn ghost" id="welcomeSkip" data-i18n="tour.skip">Passer</button></div>
 </dialog>
+
+<div class="coach" id="coach" hidden>
+  <div class="coach-ring" id="coachRing"></div>
+  <div class="coach-card" id="coachCard" role="dialog" aria-labelledby="coachTitle" aria-describedby="coachText">
+    <p class="count" id="coachCount"></p>
+    <h2 id="coachTitle"></h2>
+    <p id="coachText" aria-live="polite"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn ghost" id="coachSkip" data-i18n="tour.skip">Passer</button>
+      <span class="grow"></span>
+      <button type="button" class="btn" id="coachBack" data-i18n="tour.back">Retour</button>
+      <button type="button" class="btn primary" id="coachNext">Suivant</button>
+    </div>
+  </div>
+</div>
 
 <dialog id="confirmDialog" class="narrow" aria-labelledby="confirmTitle">
   <h2 id="confirmTitle" data-i18n="confirm.title">Effacer vos retouches ?</h2>
