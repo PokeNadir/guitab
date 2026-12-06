@@ -331,9 +331,10 @@ dialog.library.dropping { outline: 2px dashed var(--accent); outline-offset: -8p
 .lib-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lib-search { display: flex; gap: 4px; margin-top: 14px; }
 .lib-search input { flex: 1; min-width: 0; }
-.lib-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.lib-filters select { width: auto; flex: 1 1 150px; min-width: 0; }
-.lib-filters .btn { flex: none; }
+/* deux listes par rangée : chacune a la place de son plus long choix, dans toutes les langues */
+.lib-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.lib-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-top: 6px; }
+.lib-status .btn { height: 32px; padding: 0 10px; margin-right: -10px; }
 dialog .lib-imports { list-style: none; padding: 0; margin-top: 10px; font-size: 14px; }
 .lib-imports li { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 4px 0; margin: 0; }
 .lib-imports strong { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
@@ -398,7 +399,7 @@ body.imported #dlTxt, body.imported .fixes, body.imported #original { display: n
   dialog.library[open] { display: block; overflow-y: auto; }
   dialog.library .history { overflow: visible; }
   .history .btn.ghost { padding: 0 8px; }
-  .lib-filters select { flex-basis: 100%; }
+  .lib-filters { grid-template-columns: 1fr; }
   .history .what strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .dropzone { padding: 36px 16px; }
   /* une seule rangée de lecture ; le reste derrière « Plus » */

@@ -454,11 +454,11 @@
       <option value="oldest" data-i18n="library.sort.oldest">Plus anciennes d'abord</option>
       <option value="title" data-i18n="library.sort.title">Titre, de A à Z</option>
     </select>
-    <button type="button" class="btn ghost" id="libReset" hidden data-i18n="library.reset">Réinitialiser</button>
   </div>
   <p class="notice error" id="libError" role="alert" hidden></p>
   <ul id="libImports" class="lib-imports" hidden aria-live="polite"></ul>
-  <p class="hint" id="libCount" aria-live="polite"></p>
+  <div class="lib-status"><p class="hint" id="libCount" aria-live="polite"></p>
+    <button type="button" class="btn ghost" id="libReset" hidden data-i18n="library.reset">Réinitialiser</button></div>
   <ul id="historyList" class="history"></ul>
   <p class="hint" id="historyEmpty" hidden>Aucune tablature pour l'instant.</p>
   <div class="lib-none" id="libNone" hidden>
