@@ -1,6 +1,6 @@
 [package]
 name = "guitab"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Audio to guitar tablature: tab builder and local web server"
 publish = false

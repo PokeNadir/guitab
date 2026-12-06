@@ -428,5 +428,6 @@
   "tour.skip": "Überspringen",
   "tour.start": "Los geht's",
   "tour.step": "Schritt {step} von {total}",
-  "tour.replay": "Einführung noch einmal zeigen"
+  "tour.replay": "Einführung noch einmal zeigen",
+  "top.theme": "Helles oder dunkles Design"
 }

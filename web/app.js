@@ -611,6 +611,19 @@ function showPosition(bar) {
   const word = document.createElement('span'); word.className = 'lbl'; word.textContent = t('player.bar') + ' ';
   el.append(word, `${bar} / ${totalBars}`);
 }
+// Couleurs de la partition selon le thème ; l'impression se fait toujours à l'encre noire.
+function scoreColors(theme) {
+  return (theme || THEME.current) === 'dark'
+    ? { mainGlyphColor: '#ececec', secondaryGlyphColor: 'rgba(236,236,236,.45)', staffLineColor: '#5c5c5c', barSeparatorColor: '#8c8c8c', barNumberColor: '#9b9b9b', scoreInfoColor: '#ececec' }
+    : { mainGlyphColor: '#000000', secondaryGlyphColor: 'rgba(0,0,0,.4)', staffLineColor: '#a5a5a5', barSeparatorColor: '#222211', barNumberColor: '#666666', scoreInfoColor: '#000000' };
+}
+function paintScore(theme) {
+  if (!api) return;
+  for (const [name, value] of Object.entries(scoreColors(theme))) api.settings.display.resources[name] = alphaTab.model.Color.fromJson(value);
+  api.updateSettings();
+}
+$('themeToggle').addEventListener('click', () => THEME.toggle());
+THEME.onChange(() => { paintScore(); if (api && api.score) api.render(); });
 function initAlphaTab() {
   api = new alphaTab.AlphaTabApi($('score'), {
     core: { fontDirectory: '/vendor/alphatab/font/', enableLazyLoading: false },
@@ -619,7 +632,7 @@ function initAlphaTab() {
       resources: {
         titleFont: '600 26px "Segoe UI", Arial, sans-serif',
         barNumberFont: '11px "Segoe UI", Arial, sans-serif',
-        barNumberColor: '#5b616d',
+        ...scoreColors(),
         tablatureFont: '13px "Segoe UI", Arial, sans-serif',
       },
     },
@@ -749,7 +762,10 @@ $('zoom').addEventListener('change', e => {
   api.updateSettings();
   api.render();
 });
-$('print').addEventListener('click', () => { if (api) api.print(); else window.print(); });
+$('print').addEventListener('click', () => {
+  if (!api) return window.print();
+  paintScore('light'); api.print(); paintScore();          // le papier est blanc, quel que soit le thème
+});
 $('dlGp').addEventListener('click', () => {
   if (!api || !api.score) return;
   try {

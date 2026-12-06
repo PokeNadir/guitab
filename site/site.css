@@ -1,28 +1,39 @@
-/* Guitab's site wears the application's own clothes: cold greys, a white sheet on a grey desk,
-   one ink blue. The first thing on the page is a real tablature, playable. */
+/* Guitab's site wears the application's own clothes: flat neutral greys, one green, light or
+   dark. The first thing on the page is a real tablature, playable. */
 :root {
-  --ink: #15171c;
-  --ink-2: #4c525e;
-  --ink-3: #5b616d;
+  --ink: #161616;
+  --ink-2: #4a4a4a;
+  --ink-3: #666666;
   --paper: #ffffff;
-  --chrome: #f5f6f8;
-  --desk: #e4e7eb;
-  --line: #d3d7de;
-  --line-strong: #aab0bb;
-  --control-hover: #eef0f3;
-  --accent: #2747d4;
-  --accent-press: #1d37ad;
-  --accent-soft: #e5eafc;
-  --radius: 6px;
+  --chrome: #ffffff;
+  --desk: #f4f4f4;
+  --line: #e6e6e6;
+  --line-strong: #cfcfcf;
+  --control: #f0f0f0;
+  --control-hover: #e6e6e6;
+  --accent: #0a8046;
+  --accent-press: #076636;
+  --on-accent: #ffffff;
+  --accent-veil: rgba(10, 128, 70, .12);
+  --shade: rgba(0, 0, 0, .25);
+  --radius: 8px;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --page: min(1180px, 100% - 48px);
   font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f2f2; --ink-2: #bdbdbd; --ink-3: #9b9b9b;
+  --paper: #161616; --chrome: #161616; --desk: #1e1e1e;
+  --line: #2b2b2b; --line-strong: #3d3d3d; --control: #262626; --control-hover: #303030;
+  --accent: #2fd27f; --accent-press: #5be09c; --on-accent: #06200f;
+  --accent-veil: rgba(47, 210, 127, .16); --shade: rgba(0, 0, 0, .7);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body { margin: 0; background: var(--chrome); color: var(--ink);
   font: 17px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
-::selection { background: var(--accent); color: #fff; }
+::selection { background: var(--accent); color: var(--on-accent); }
 h1, h2, p, ul, ol, dl, dd, figure { margin: 0; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--accent-press); text-underline-offset: 3px; }
@@ -30,20 +41,24 @@ a { color: var(--accent-press); text-underline-offset: 3px; }
 :is(a, button, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- controls, as in the app */
-.btn { font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); background: var(--paper);
-  border: 1px solid var(--line-strong); border-radius: var(--radius); height: 38px; padding: 0 16px;
+.btn { font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); background: var(--control);
+  border: 1px solid transparent; border-radius: var(--radius); height: 38px; padding: 0 16px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
   text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s; }
-.btn:hover:not(:disabled) { background: var(--control-hover); border-color: var(--ink-3); }
-.btn:disabled { color: #9aa0ab; background: var(--control-hover); border-color: var(--line); cursor: default; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn:hover:not(:disabled) { background: var(--control-hover); }
+.btn:disabled { color: var(--ink-3); cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; border-radius: 999px; }
 .btn.primary:hover:not(:disabled) { background: var(--accent-press); border-color: var(--accent-press); }
-.btn.primary:disabled { background: var(--line-strong); border-color: var(--line-strong); color: #fff; }
-.btn.icon-only { width: 44px; padding: 0; }
+.btn.primary:disabled { background: var(--control); border-color: transparent; color: var(--ink-3); }
+.btn.icon-only { width: 44px; padding: 0; border-radius: 999px; }
+.btn.ghost { background: transparent; color: var(--ink-2); width: 38px; padding: 0; }
+.btn.ghost .icon { fill: none; stroke-width: 1.7; stroke-linejoin: round; }
+#themeToggle .i-sun, :root[data-theme="dark"] #themeToggle .i-moon { display: none; }
+:root[data-theme="dark"] #themeToggle .i-sun { display: block; }
 .btn.big { height: 48px; padding: 0 22px; font-size: 16px; }
 .icon { width: 18px; height: 18px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-select { font: inherit; font-size: 15px; color: var(--ink); background: var(--paper); height: 38px;
-  border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0 8px; }
+select { font: inherit; font-size: 15px; color: var(--ink); background: var(--control); height: 38px;
+  border: 1px solid transparent; border-radius: var(--radius); padding: 0 8px; }
 
 /* ---------------------------------------------------------------- top bar */
 .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap;
@@ -69,11 +84,10 @@ select { font: inherit; font-size: 15px; color: var(--ink); background: var(--pa
 .play.is-playing .i-pause { display: block; fill: none; }
 .position { font-weight: 600; min-width: 7em; }
 .speed { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--ink-2); font-size: 15px; }
-.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 22px 22px 8px;
-  box-shadow: 0 1px 2px rgba(21, 23, 28, .06), 0 18px 36px -22px rgba(21, 23, 28, .45);
+.sheet { background: var(--paper); border-radius: 10px; padding: 22px 22px 8px;
   height: min(62vh, 560px); overflow: auto; scrollbar-color: var(--line-strong) transparent; }
 .sheet h2 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
-.at-cursor-bar { background: rgba(39, 71, 212, .10); }
+.at-cursor-bar { background: var(--accent-veil); }
 .at-cursor-beat { background: var(--accent); width: 3px; }
 .at-highlight * { fill: var(--accent); stroke: var(--accent); }
 .caption { margin-top: 14px; padding-right: max(0px, var(--page) - 78ch); color: var(--ink-2); font-size: 15px; }
@@ -89,8 +103,7 @@ h2 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.12; font-weight: 650; l
 .facts div { padding: 16px 0; border-top: 1px solid var(--line); }
 .facts dt { font-weight: 600; }
 .facts dd { color: var(--ink-2); margin-top: 2px; max-width: 52ch; }
-.shot img { border: 1px solid var(--line-strong); border-radius: var(--radius);
-  box-shadow: 0 1px 2px rgba(21, 23, 28, .06), 0 24px 48px -28px rgba(21, 23, 28, .5); }
+.shot img { border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 24px 48px -28px var(--shade); }
 .shot.narrow { max-width: 520px; justify-self: end; }
 .plain { list-style: none; padding: 0; margin-top: 22px; }
 .plain li { padding: 11px 0; border-top: 1px solid var(--line); color: var(--ink-2); max-width: 60ch; }

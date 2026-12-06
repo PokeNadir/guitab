@@ -426,5 +426,6 @@
   "tour.skip": "Saltar",
   "tour.start": "Empezar",
   "tour.step": "Paso {step} de {total}",
-  "tour.replay": "Ver la presentación otra vez"
+  "tour.replay": "Ver la presentación otra vez",
+  "top.theme": "Tema claro u oscuro"
 }

@@ -33,8 +33,9 @@ function translate() {
     el.setAttribute(attr, t(key));
   }));
   // screenshots of the application in the reader's language
-  $('shotApp').src = `img/app-${lang}.webp`;
-  $('shotEdit').src = `img/edit-${lang}.webp`;
+  const dark = THEME.current === 'dark' ? '-dark' : '';
+  $('shotApp').src = `img/app-${lang}${dark}.webp`;
+  $('shotEdit').src = `img/edit-${lang}${dark}.webp`;
   // the download button names the reader's system when it is the supported one
   if (/Win/i.test(navigator.platform)) document.querySelectorAll('[data-i18n="cta.downloadLong"]').forEach(el => { el.textContent = t('cta.windows'); });
   showPosition();
@@ -55,6 +56,18 @@ translate();
 
 // ------------------------------------------------------------------ the playable tablature
 // alphaTab (1.2 MB) is fetched only once the sheet is about to be seen.
+function scoreColors() {
+  return THEME.current === 'dark'
+    ? { mainGlyphColor: '#ececec', secondaryGlyphColor: 'rgba(236,236,236,.45)', staffLineColor: '#5c5c5c', barSeparatorColor: '#8c8c8c', barNumberColor: '#9b9b9b', scoreInfoColor: '#ececec' }
+    : { mainGlyphColor: '#000000', secondaryGlyphColor: 'rgba(0,0,0,.4)', staffLineColor: '#a5a5a5', barSeparatorColor: '#222211', barNumberColor: '#666666', scoreInfoColor: '#000000' };
+}
+$('themeToggle').addEventListener('click', () => THEME.toggle());
+THEME.onChange(() => {
+  translate();
+  if (!api) return;
+  for (const [name, value] of Object.entries(scoreColors())) api.settings.display.resources[name] = alphaTab.model.Color.fromJson(value);
+  api.updateSettings(); api.render();
+});
 function loadScore() {
   const script = document.createElement('script');
   script.src = 'vendor/alphatab/alphaTab.min.js';
@@ -64,7 +77,7 @@ function loadScore() {
     api = new alphaTab.AlphaTabApi($('score'), {
       core: { fontDirectory: 'vendor/alphatab/font/', enableLazyLoading: false },
       display: { scale: innerWidth < 700 ? 0.85 : 1, resources: {
-        barNumberFont: '11px "Segoe UI", Arial, sans-serif', barNumberColor: '#5b616d', tablatureFont: '13px "Segoe UI", Arial, sans-serif' } },
+        barNumberFont: '11px "Segoe UI", Arial, sans-serif', tablatureFont: '13px "Segoe UI", Arial, sans-serif', ...scoreColors() } },
       notation: { elements: new Map([[alphaTab.NotationElement.GuitarTuning, false], [alphaTab.NotationElement.TrackNames, false],
         [alphaTab.NotationElement.EffectLetRing, false]]) },
       player: { playerMode: alphaTab.PlayerMode ? alphaTab.PlayerMode.EnabledAutomatic : undefined, enablePlayer: true, enableCursor: true,

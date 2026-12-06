@@ -426,5 +426,6 @@
   "tour.skip": "Skip",
   "tour.start": "Get started",
   "tour.step": "Step {step} of {total}",
-  "tour.replay": "Show the introduction again"
+  "tour.replay": "Show the introduction again",
+  "top.theme": "Light or dark theme"
 }

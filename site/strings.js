@@ -2,10 +2,12 @@
 // Site copy. English lives in index.html and is the fallback; the other languages are here.
 const STRINGS = {
   en: {
+    'nav.theme': 'Light or dark theme',
     'meta.title': 'Guitab — a song goes in, a guitar tab comes out',
     'demo.pause': 'Pause', 'demo.bar': 'Bar {bar} / {total}', 'cta.windows': 'Download for Windows',
   },
   fr: {
+    'nav.theme': 'Thème clair ou sombre',
     'cta.how': 'Comment l’installer',
     'meta.title': 'Guitab — une chanson entre, une tablature sort', 'nav.install': 'Installer', 'nav.source': 'Code source', 'nav.language': 'Langue',
     'cta.download': 'Télécharger', 'cta.downloadLong': 'Télécharger Guitab', 'cta.windows': 'Télécharger pour Windows',
@@ -30,6 +32,7 @@ const STRINGS = {
     'foot.rights': 'Les tablatures de chansons protégées sont pour votre usage personnel.',
   },
   es: {
+    'nav.theme': 'Tema claro u oscuro',
     'cta.how': 'Cómo instalarlo',
     'meta.title': 'Guitab — entra una canción, sale una tablatura', 'nav.install': 'Instalar', 'nav.source': 'Código fuente', 'nav.language': 'Idioma',
     'cta.download': 'Descargar', 'cta.downloadLong': 'Descargar Guitab', 'cta.windows': 'Descargar para Windows',
@@ -54,6 +57,7 @@ const STRINGS = {
     'foot.rights': 'Las tablaturas de canciones con derechos son para tu uso personal.',
   },
   pt: {
+    'nav.theme': 'Tema claro ou escuro',
     'cta.how': 'Como instalar',
     'meta.title': 'Guitab — entra uma música, sai uma tablatura', 'nav.install': 'Instalar', 'nav.source': 'Código-fonte', 'nav.language': 'Idioma',
     'cta.download': 'Baixar', 'cta.downloadLong': 'Baixar o Guitab', 'cta.windows': 'Baixar para Windows',
@@ -78,6 +82,7 @@ const STRINGS = {
     'foot.rights': 'Tablaturas de músicas protegidas são para o seu uso pessoal.',
   },
   de: {
+    'nav.theme': 'Helles oder dunkles Design',
     'cta.how': 'So wird es installiert',
     'meta.title': 'Guitab — ein Song geht rein, ein Tab kommt raus', 'nav.install': 'Installieren', 'nav.source': 'Quellcode', 'nav.language': 'Sprache',
     'cta.download': 'Herunterladen', 'cta.downloadLong': 'Guitab herunterladen', 'cta.windows': 'Für Windows herunterladen',
@@ -102,6 +107,7 @@ const STRINGS = {
     'foot.rights': 'Tabs geschützter Songs sind für deinen eigenen Gebrauch.',
   },
   ja: {
+    'nav.theme': 'ライト／ダークテーマ',
     'cta.how': 'インストール方法',
     'meta.title': 'Guitab — 曲を入れると、タブ譜が出てくる', 'nav.install': 'インストール', 'nav.source': 'ソースコード', 'nav.language': '言語',
     'cta.download': 'ダウンロード', 'cta.downloadLong': 'Guitabをダウンロード', 'cta.windows': 'Windows版をダウンロード',

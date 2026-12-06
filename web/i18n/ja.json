@@ -413,5 +413,6 @@
   "tour.skip": "スキップ",
   "tour.start": "はじめる",
   "tour.step": "ステップ {step} / {total}",
-  "tour.replay": "はじめのガイドをもう一度見る"
+  "tour.replay": "はじめのガイドをもう一度見る",
+  "top.theme": "ライト／ダークテーマ"
 }
