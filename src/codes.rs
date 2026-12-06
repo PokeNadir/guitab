@@ -152,6 +152,8 @@ pub const SETUP_SEPARATION: &str = "separation";
 pub const SETUP_BEATS: &str = "beats";
 /// Setup step: installing the specialised models (solo guitar, vocals, instruments).
 pub const SETUP_MODELS: &str = "models";
+/// Model weights downloaded ahead of the first analysis.
+pub const SETUP_WEIGHTS: &str = "weights";
 /// Setup step: looking for ffmpeg (installing it with winget when allowed).
 pub const SETUP_FFMPEG: &str = "ffmpeg";
 /// Setup step: downloading the playback sound banks.

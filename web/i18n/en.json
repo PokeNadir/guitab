@@ -436,5 +436,9 @@
   "tour.done": "Finish",
   "player.selection": "Play everything",
   "help.know.5": "To work on a passage, drag the mouse across its notes: it plays in a loop.",
-  "tuning.autoHint": "Guitab looks for the tuning that fits the piece best."
+  "tuning.autoHint": "Guitab looks for the tuning that fits the piece best.",
+  "setup.bytes": "{done} of about {total}",
+  "unit.gb": "{n} GB",
+  "unit.mb": "{n} MB",
+  "setup.step.weights": "Downloading the listening models…"
 }

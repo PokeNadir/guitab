@@ -436,5 +436,9 @@
   "tour.done": "Terminar",
   "player.selection": "Reproducir todo",
   "help.know.5": "Para trabajar un pasaje, arrastra el ratón sobre sus notas: se repite en bucle.",
-  "tuning.autoHint": "Guitab busca la afinación que mejor encaja con la pieza."
+  "tuning.autoHint": "Guitab busca la afinación que mejor encaja con la pieza.",
+  "setup.bytes": "{done} de unos {total}",
+  "unit.gb": "{n} GB",
+  "unit.mb": "{n} MB",
+  "setup.step.weights": "Descargando los modelos de escucha…"
 }

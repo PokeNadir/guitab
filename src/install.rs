@@ -19,18 +19,55 @@ use serde_json::{json, Value};
 use crate::codes::*;
 
 /// Steps in order, with the fraction of the whole reached when each starts.
-pub const STEPS: [(&str, f64); 10] = [
+pub const STEPS: [(&str, f64); 11] = [
     (SETUP_PYTHON, 0.01),
     (SETUP_VENV, 0.04),
     (SETUP_BASE, 0.08),
     (SETUP_TORCH, 0.25),
     (SETUP_SEPARATION, 0.60),
     (SETUP_BEATS, 0.68),
-    (SETUP_MODELS, 0.74),
+    (SETUP_MODELS, 0.70),
+    (SETUP_WEIGHTS, 0.76),
     (SETUP_FFMPEG, 0.88),
     (SETUP_SOUNDFONTS, 0.91),
     (SETUP_VERIFY, 0.97),
 ];
+
+/// Weight of a complete installation, in megabytes, as measured on a fresh one: the Python
+/// environment for each PyTorch flavour, then the model weights and the sound banks. Only
+/// used to show how far a setup is; a setup that turns out heavier simply raises the total.
+const WEIGHT_ENV_CUDA: u64 = 5_480;
+const WEIGHT_ENV_CPU: u64 = 1_400;
+const WEIGHT_REST: u64 = 975;
+const MEGABYTE: u64 = 1_000_000;
+
+/// Bytes held by a file or a whole folder (links are not followed).
+fn weight(path: &Path) -> u64 {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return 0;
+    };
+    if meta.is_file() {
+        return meta.len();
+    }
+    if !meta.is_dir() {
+        return 0;
+    }
+    std::fs::read_dir(path)
+        .map(|entries| entries.flatten().map(|entry| weight(&entry.path())).sum())
+        .unwrap_or(0)
+}
+
+/// Where the model libraries keep what they download: (PyTorch's hub, Hugging Face's hub).
+fn model_caches() -> (PathBuf, PathBuf) {
+    let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let home = var("USERPROFILE").or_else(|| var("HOME")).unwrap_or_default();
+    let cache = var("XDG_CACHE_HOME").unwrap_or_else(|| home.join(".cache"));
+    let torch = var("TORCH_HOME").unwrap_or_else(|| cache.join("torch")).join("hub");
+    let hugging = var("HF_HUB_CACHE")
+        .or_else(|| var("HF_HOME").map(|h| h.join("hub")))
+        .unwrap_or_else(|| cache.join("huggingface").join("hub"));
+    (torch, hugging)
+}
 
 const BASE_PACKAGES: [&str; 10] = [
     "numpy",
@@ -113,6 +150,9 @@ pub struct Status {
     pub state: &'static str,
     pub step: String,
     pub fraction: f64,
+    /// Bytes downloaded and installed so far, and the expected total (0 = not measured).
+    pub bytes_done: u64,
+    pub bytes_total: u64,
     /// Last meaningful line printed by the tool at work.
     pub detail: String,
     /// cuda | cpu | default, once chosen.
@@ -325,6 +365,8 @@ impl Setup {
                 state: "idle",
                 step: String::new(),
                 fraction: 0.0,
+                bytes_done: 0,
+                bytes_total: 0,
                 detail: String::new(),
                 chosen_torch: None,
                 warnings: Vec::new(),
@@ -435,6 +477,17 @@ impl Setup {
     /// Runs a tool to its end, logging its output and showing its last line. In a dry
     /// run the command is only reported. Returns its output when it fails.
     fn exec(&self, dry_run: bool, program: &Path, args: &[String]) -> Step<Result<(), String>> {
+        self.exec_with(dry_run, program, args, &[])
+    }
+
+    /// `exec` with extra environment variables for the tool.
+    fn exec_with(
+        &self,
+        dry_run: bool,
+        program: &Path,
+        args: &[String],
+        envs: &[(&str, std::ffi::OsString)],
+    ) -> Step<Result<(), String>> {
         self.check()?;
         let shown = display(program, args);
         if dry_run {
@@ -443,8 +496,13 @@ impl Setup {
             return Ok(Ok(()));
         }
         self.log(&format!("$ {shown}"));
+        // downloads in progress land in a folder of ours, so that they can be weighed
+        let scratch = self.scratch();
+        let _ = std::fs::create_dir_all(&scratch);
         let spawned = command(program)
             .args(args)
+            .envs(envs.iter().map(|(name, value)| (name, value)))
+            .envs(["TMP", "TEMP", "TMPDIR"].map(|name| (name, scratch.as_os_str())))
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn();
@@ -531,12 +589,77 @@ impl Setup {
         Message::with(code, json!({ "step": step }))
     }
 
+    /// Folder for the tools' temporary files during a setup.
+    fn scratch(&self) -> PathBuf {
+        self.root.join(".setup-tmp")
+    }
+
+    /// Bytes on disk of everything a setup brings: environment, weights, sound banks, and
+    /// what is being downloaded right now.
+    fn measured(&self) -> u64 {
+        let (torch, hugging) = model_caches();
+        let mut places = vec![
+            self.root.join(".venv"),
+            self.root.join("models"),
+            self.root.join("modeles"),
+            self.scratch(),
+            torch.join("checkpoints").join("beat_this-final0.ckpt"),
+            hugging.join("models--adefossez--HTDemucs-6s"),
+            hugging.join("models--xavriley--midi-transcription-models"),
+        ];
+        let mut folders: Vec<&str> = SOUNDFONTS.iter().map(|s| s.0).collect();
+        folders.dedup();
+        places.extend(folders.into_iter().map(|folder| self.web.join("vendor").join(folder)));
+        places.iter().map(|place| weight(place)).sum()
+    }
+
+    /// True when every model's weights are already on disk.
+    fn weights_present(&self) -> bool {
+        let (torch, hugging) = model_caches();
+        let filled = |path: PathBuf| weight(&path) > 0;
+        (filled(self.root.join("models").join("yourmt3")) || filled(self.root.join("modeles").join("yourmt3")))
+            && filled(torch.join("checkpoints").join("beat_this-final0.ckpt"))
+            && filled(hugging.join("models--adefossez--HTDemucs-6s"))
+            && filled(hugging.join("models--xavriley--midi-transcription-models"))
+    }
+
+    /// Weighs the installation every few seconds until `stop`, and turns it into progress.
+    fn watch(&self, request: &Request, stop: &AtomicBool) {
+        while !stop.load(Ordering::SeqCst) {
+            let started = Instant::now();
+            let measured = self.measured();
+            {
+                let mut status = self.state();
+                let cuda = match status.chosen_torch {
+                    Some(chosen) => chosen == "cuda",
+                    None => request.torch != Torch::Cpu,
+                };
+                let expected = (if cuda { WEIGHT_ENV_CUDA } else { WEIGHT_ENV_CPU } + WEIGHT_REST) * MEGABYTE;
+                // a download and its unpacked copy coexist for a moment: never show more than
+                // the total, and never go back
+                let shown = measured.min(expected / 100 * 99).max(status.bytes_done.min(expected / 100 * 99));
+                status.bytes_total = expected;
+                status.bytes_done = shown;
+                status.fraction = shown as f64 / expected as f64;
+            }
+            // weighing a large environment takes a moment: leave the disk alone in between
+            let pause = (started.elapsed() * 3).max(Duration::from_secs(2));
+            let until = Instant::now() + pause;
+            while Instant::now() < until && !stop.load(Ordering::SeqCst) {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        }
+    }
+
     fn begin(&self, step: &str) {
         let fraction = STEPS.iter().find(|s| s.0 == step).map_or(0.0, |s| s.1);
         {
             let mut status = self.state();
             status.step = step.to_string();
-            status.fraction = fraction;
+            // once bytes are measured, they drive the bar: a step never moves it back
+            if status.bytes_total == 0 {
+                status.fraction = fraction;
+            }
             status.detail.clear();
         }
         self.log(&format!("== {step}"));
@@ -717,6 +840,23 @@ impl Setup {
             }
         }
 
+        if wanted(SETUP_WEIGHTS) {
+            self.begin(SETUP_WEIGHTS);
+            if !dry && self.weights_present() {
+                self.skipped(SETUP_WEIGHTS);
+            } else {
+                let args: Vec<String> = ["-u", "-m", "guitab_engine", "fetch"].map(String::from).to_vec();
+                let envs = [
+                    ("PYTHONPATH", self.root.join("engine").into_os_string()),
+                    ("PYTHONIOENCODING", "utf-8".into()),
+                ];
+                // never fatal: the first analysis fetches whatever is still missing
+                if !matches!(self.exec_with(dry, &python, &args, &envs)?, Ok(())) || (!dry && !self.weights_present()) {
+                    self.warn(Message::with(NETWORK, json!({ "step": SETUP_WEIGHTS })));
+                }
+            }
+        }
+
         if wanted(SETUP_FFMPEG) {
             self.begin(SETUP_FFMPEG);
             let present = || which("ffmpeg").is_some() && which("ffprobe").is_some();
@@ -831,6 +971,8 @@ impl Setup {
             state: "running",
             step: String::new(),
             fraction: 0.0,
+            bytes_done: 0,
+            bytes_total: 0,
             detail: String::new(),
             chosen_torch: None,
             warnings: Vec::new(),
@@ -846,13 +988,25 @@ impl Setup {
             "==== setup{}",
             if request.dry_run { " (dry run)" } else { "" }
         ));
-        let outcome = self.steps(request);
+        let stop = AtomicBool::new(false);
+        let outcome = std::thread::scope(|scope| {
+            if !request.dry_run {
+                scope.spawn(|| self.watch(request, &stop));
+            }
+            let outcome = self.steps(request);
+            stop.store(true, Ordering::SeqCst);
+            outcome
+        });
+        let _ = std::fs::remove_dir_all(self.scratch());
+        let weighed = if request.dry_run { 0 } else { self.measured() };
         let status = {
             let mut status = self.state();
             match outcome {
                 Ok(()) => {
                     status.state = "done";
                     status.fraction = 1.0;
+                    status.bytes_done = weighed;
+                    status.bytes_total = weighed;
                 }
                 Err(Stop::Cancelled) => {
                     status.state = "idle";

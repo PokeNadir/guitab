@@ -23,6 +23,15 @@ function setupRender(s) {
   $('setupConsentField').hidden = running || nothing || !/Win/i.test(navigator.platform) || !(needs.python || needs.ffmpeg);
   $('setupBar').hidden = !running;
   $('setupFill').style.transform = `scaleX(${Math.min(1, Math.max(0.02, s.fraction || 0))})`;
+  // percentage, then what has been downloaded out of the whole
+  const measured = running && s.bytes_total > 0, bytes = $('setupBytes');
+  bytes.hidden = !measured;
+  if (measured) {
+    const size = n => n >= 1e9 ? t('unit.gb', { n: I18N.number(Math.round(n / 1e8) / 10) }) : t('unit.mb', { n: I18N.number(Math.round(n / 1e6)) });
+    const detail = document.createElement('span');
+    detail.textContent = t('setup.bytes', { done: size(s.bytes_done), total: size(s.bytes_total) });
+    bytes.replaceChildren(I18N.percent(Math.floor(s.fraction * 100) / 100), detail);
+  }
   $('setupStep').textContent = running ? t('setup.step.' + s.step)
     : s.state === 'done' ? t('setup.done') : nothing ? t('setup.upToDate') : '';
   const torch = s.chosen_torch === 'cuda' ? t('setup.torch.cuda') : s.chosen_torch === 'cpu' ? t('setup.torch.cpu') : '';

@@ -183,7 +183,9 @@ p.help { margin-bottom: 10px; }
 .needs:empty { display: none; }
 #setup .bar { margin-top: 16px; }
 #setupFill { height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .5s var(--ease); }
-.setup-step { margin-top: 10px; font-weight: 600; }
+.setup-bytes { margin-top: 10px; font-size: 22px; font-weight: 600; }
+.setup-bytes span { font-size: 15px; font-weight: 400; color: var(--ink-2); margin-left: 10px; }
+.setup-step { margin-top: 6px; font-weight: 600; }
 #setupDetail { min-height: 1.4em; overflow-wrap: anywhere; }
 #setup .working-row { justify-content: flex-end; }
 .working-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 18px; min-height: 36px; }

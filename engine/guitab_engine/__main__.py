@@ -19,6 +19,17 @@ def emit(**event) -> None:
     sys.stdout.flush()
 
 
+def _fetched(name: str, fetch) -> bool:
+    emit(event="progress", step="weights", name=name)
+    try:
+        fetch()
+        return True
+    except Exception as exc:                                 # network, disk, missing tool
+        print(f"weights {name}: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+        emit(event="warning", code="weights_failed", params={"name": name})
+        return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="guitab_engine")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -32,6 +43,7 @@ def main() -> int:
     two.add_argument("--url", required=True)
     two.add_argument("--out", type=Path, required=True)
     commands.add_parser("info")
+    commands.add_parser("fetch")
     args = parser.parse_args()
 
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
@@ -42,6 +54,12 @@ def main() -> int:
         emit(ffmpeg=audio.ffmpeg_available(), separation=audio.demucs_available(),
              beats=audio.beat_tracker_available(), tracks=audio.tracks_model_available(),
              solo=audio.guitar_model_available(), youtube=importlib.util.find_spec("yt_dlp") is not None)
+        return 0
+    if args.command == "fetch":
+        # Model weights, downloaded ahead of the first analysis. A failure is reported and the
+        # others still run: the analysis fetches whatever is missing when it needs it.
+        failed = [name for name, fetch in audio.WEIGHTS if not _fetched(name, fetch)]
+        emit(event="done", failed=failed)
         return 0
     try:
         if args.command == "download":

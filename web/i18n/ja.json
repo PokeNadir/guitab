@@ -423,5 +423,9 @@
   "tour.done": "完了",
   "player.selection": "全体を再生",
   "help.know.5": "一部を練習するには、その音の上をドラッグします。その範囲が繰り返し再生されます。",
-  "tuning.autoHint": "曲にいちばん合うチューニングをGuitabが探します。"
+  "tuning.autoHint": "曲にいちばん合うチューニングをGuitabが探します。",
+  "setup.bytes": "{done} / 約 {total}",
+  "unit.gb": "{n} GB",
+  "unit.mb": "{n} MB",
+  "setup.step.weights": "解析モデルをダウンロード中…"
 }

@@ -21,3 +21,4 @@ __pycache__/
 
 # assembled at deploy time from web/vendor
 /site/vendor/
+/.setup-tmp/

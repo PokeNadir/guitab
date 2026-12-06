@@ -436,5 +436,9 @@
   "tour.done": "Terminer",
   "player.selection": "Tout rejouer",
   "help.know.5": "Pour travailler un passage, faites glisser la souris sur ses notes : il est rejoué en boucle.",
-  "tuning.autoHint": "Guitab cherche l'accordage le plus adapté au morceau."
+  "tuning.autoHint": "Guitab cherche l'accordage le plus adapté au morceau.",
+  "setup.bytes": "{done} sur environ {total}",
+  "unit.gb": "{n} Go",
+  "unit.mb": "{n} Mo",
+  "setup.step.weights": "Téléchargement des modèles d'écoute…"
 }

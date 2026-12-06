@@ -436,5 +436,9 @@
   "tour.done": "Concluir",
   "player.selection": "Tocar tudo",
   "help.know.5": "Para estudar um trecho, arraste o mouse sobre as notas: ele toca em loop.",
-  "tuning.autoHint": "O Guitab procura a afinação que melhor se encaixa na música."
+  "tuning.autoHint": "O Guitab procura a afinação que melhor se encaixa na música.",
+  "setup.bytes": "{done} de cerca de {total}",
+  "unit.gb": "{n} GB",
+  "unit.mb": "{n} MB",
+  "setup.step.weights": "Baixando os modelos de escuta…"
 }

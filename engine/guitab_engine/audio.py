@@ -683,3 +683,36 @@ def detect_beats(wav: Path) -> Beats:
     except Exception:
         logging.getLogger("guitab").warning("librosa failed, using a steady pulse", exc_info=True)
         return Beats(np.arange(0.0, 600.0, 0.5))
+
+
+# ------------------------------------------------------------------ weights, ahead of time
+def _fetch_separation() -> None:
+    from demucs.pretrained import get_model
+    get_model("htdemucs_6s")
+
+
+def _fetch_beats() -> None:
+    from beat_this.inference import Audio2Beats
+    Audio2Beats(checkpoint_path="final0", device="cpu", dbn=False)
+
+
+def _fetch_solo() -> None:
+    from huggingface_hub import hf_hub_download
+    for name in ("guitar-gaps.pth", "piano.pth"):
+        hf_hub_download("xavriley/midi-transcription-models", name)
+
+
+def _fetch_tracks() -> None:
+    import contextlib
+    import io
+    import os
+    if any((MODELS_DIR / "yourmt3").glob("**/*.ckpt")) or any((MODELS_DIR / "yourmt3").glob("**/*.pth")):
+        return
+    from mt3_infer import load_model
+    os.environ.setdefault("MT3_CHECKPOINT_DIR", str(MODELS_DIR))
+    with contextlib.redirect_stdout(io.StringIO()):
+        load_model("yourmt3", device="cpu", cache=False)
+
+
+#: What `guitab_engine fetch` downloads, smallest first.
+WEIGHTS = [("separation", _fetch_separation), ("beats", _fetch_beats), ("solo", _fetch_solo), ("tracks", _fetch_tracks)]

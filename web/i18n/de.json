@@ -438,5 +438,9 @@
   "tour.done": "Fertig",
   "player.selection": "Alles abspielen",
   "help.know.5": "Um eine Stelle zu üben, zieh mit der Maus über ihre Noten: Sie läuft in Schleife.",
-  "tuning.autoHint": "Guitab sucht die Stimmung, die am besten zum Stück passt."
+  "tuning.autoHint": "Guitab sucht die Stimmung, die am besten zum Stück passt.",
+  "setup.bytes": "{done} von etwa {total}",
+  "unit.gb": "{n} GB",
+  "unit.mb": "{n} MB",
+  "setup.step.weights": "Hörmodelle werden heruntergeladen…"
 }
