@@ -451,5 +451,7 @@ body.imported #dlTxt, body.imported .fixes, body.imported #original { display: n
   .topbar, .panel, .scorebar, .fixes, .notice, .legend, .songstrip, .editstrip { display: none !important; }
   .songtitle { text-align: center; margin: 0 0 12px; }
   .shell, .stage { display: block; height: auto; overflow: visible; padding: 0; }
-  .sheet { border: 0; box-shadow: none; padding: 0; }
+  .sheet { border: 0; padding: 0; background: #fff; }
+  /* Ctrl+P en thème sombre : l'encre claire de la partition redevient noire */
+  :root[data-theme="dark"] #score svg { filter: invert(1); }
 }

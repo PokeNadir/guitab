@@ -615,7 +615,7 @@ function showPosition(bar) {
 function scoreColors(theme) {
   return (theme || THEME.current) === 'dark'
     ? { mainGlyphColor: '#ececec', secondaryGlyphColor: 'rgba(236,236,236,.45)', staffLineColor: '#5c5c5c', barSeparatorColor: '#8c8c8c', barNumberColor: '#9b9b9b', scoreInfoColor: '#ececec' }
-    : { mainGlyphColor: '#000000', secondaryGlyphColor: 'rgba(0,0,0,.4)', staffLineColor: '#a5a5a5', barSeparatorColor: '#222211', barNumberColor: '#666666', scoreInfoColor: '#000000' };
+    : { mainGlyphColor: '#000000', secondaryGlyphColor: 'rgba(0,0,0,.4)', staffLineColor: '#a5a5a5', barSeparatorColor: '#222222', barNumberColor: '#666666', scoreInfoColor: '#000000' };
 }
 function paintScore(theme) {
   if (!api) return;
