@@ -232,6 +232,15 @@ p.help { margin-bottom: 10px; }
 .editstrip .status { font-size: 14px; font-weight: 600; }
 body.editing #score { cursor: pointer; }
 dialog.narrow { width: min(380px, calc(100vw - 32px)); }
+dialog.welcome { width: min(480px, calc(100vw - 32px)); }
+.welcome .count { margin: 0; font-size: 13px; color: var(--ink-3); }
+.welcome .count:not([hidden]) + h2 { margin-top: 4px; }
+.welcome #welcomeText { margin-top: 10px; min-height: 6.2em; }
+.welcome .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.welcome .langs .btn { height: 44px; justify-content: flex-start; }
+.welcome .langs .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-press); font-weight: 600; }
+.welcome .langs:not([hidden]) ~ .dialog-actions { margin-top: 16px; }
+.welcome:has(.langs:not([hidden])) #welcomeText { min-height: 0; }
 dialog p { margin-top: 6px; color: var(--ink-2); }
 dialog .help { margin-top: 12px; }
 .strings { display: grid; gap: 6px; margin-top: 14px; }

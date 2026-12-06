@@ -354,11 +354,12 @@
   <h3 data-i18n="help.know.title">Bon à savoir</h3>
   <ul>
     <li data-i18n="help.know.1">Tout se passe sur votre ordinateur ; seul le téléchargement YouTube utilise Internet.</li>
-    <li data-i18n="help.know.2">Vos 30 dernières tablatures restent dans « Mes tablatures ».</li>
+    <li data-i18n="help.know.2">Toutes vos tablatures restent dans « Mes tablatures », sur votre disque.</li>
     <li data-i18n="help.know.3">Sur une guitare seule, Guitab note une partie des effets de jeu : accords égrenés, harmoniques, frappes (X), notes liées. Il en manque, et il ne note ni bends ni vibrato.</li>
     <li data-i18n="help.know.4">Une note fausse ? « Modifier les notes », puis cliquez sur le temps à corriger. Changer ensuite un réglage reconstruit la tablature et efface ces retouches.</li>
   </ul>
-  <p><button type="button" class="btn" id="openSetup" data-i18n="setup.open">Installer ou mettre à jour le moteur d'analyse</button></p>
+  <p class="dialog-actions"><button type="button" class="btn" id="openWelcome" data-i18n="tour.replay">Revoir la présentation</button>
+    <button type="button" class="btn" id="openSetup" data-i18n="setup.open">Installer ou mettre à jour le moteur d'analyse</button></p>
   <form method="dialog"><button class="btn primary" data-i18n="common.close">Fermer</button></form>
 </dialog>
 
@@ -376,6 +377,23 @@
       <button type="submit" class="btn primary" id="beatApply" data-i18n="beat.apply">Appliquer</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="tour" class="welcome" aria-labelledby="welcomeTitle">
+  <p class="count" id="welcomeCount" hidden></p>
+  <h2 id="welcomeTitle">Choisissez votre langue</h2>
+  <p id="welcomeText"></p>
+  <div class="langs" id="welcomeLangs">
+    <button type="button" class="btn" value="fr" lang="fr">Français</button><button type="button" class="btn" value="en" lang="en">English</button>
+    <button type="button" class="btn" value="es" lang="es">Español</button><button type="button" class="btn" value="pt" lang="pt">Português</button>
+    <button type="button" class="btn" value="de" lang="de">Deutsch</button><button type="button" class="btn" value="ja" lang="ja">日本語</button>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" class="btn ghost" id="welcomeSkip" data-i18n="tour.skip">Passer</button>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="welcomeBack" data-i18n="tour.back" hidden>Retour</button>
+    <button type="button" class="btn primary" id="welcomeNext" hidden>Suivant</button>
+  </div>
 </dialog>
 
 <dialog id="confirmDialog" class="narrow" aria-labelledby="confirmTitle">
@@ -442,5 +460,6 @@
 <script src="/app.js"></script>
 <script src="/library.js"></script>
 <script src="/setup.js"></script>
+<script src="/welcome.js"></script>
 </body>
 </html>

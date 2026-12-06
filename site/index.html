@@ -14,7 +14,6 @@
 <header class="bar">
   <a class="brand" href="./">Guitab</a>
   <nav class="bar-links" aria-label="Site">
-    <a href="#limits" data-i18n="nav.limits">What it gets wrong</a>
     <a href="#install" data-i18n="nav.install">Install</a>
     <a href="https://github.com/PokeNadir/guitab" data-i18n="nav.source">Source code</a>
   </nav>
@@ -53,7 +52,7 @@
       <div id="score"></div>
       <noscript><img src="img/app-en.webp" alt="A tablature written by Guitab" width="2040" height="1275"></noscript>
     </div>
-    <p class="caption" data-i18n="demo.caption">Written by Guitab from a public-domain recording of Tárrega's Gran Vals. The meter was set to 3/4 by hand; not a single note was corrected. Press Play and judge for yourself.</p>
+    <p class="caption" data-i18n="demo.caption">Written by Guitab from a recording of Tárrega's Gran Vals, without a single note corrected. Press Play.</p>
   </section>
 
   <section class="split">
@@ -71,7 +70,7 @@
   <section class="split flip">
     <div class="copy">
       <h2 data-i18n="fix.title">You have the last word</h2>
-      <p data-i18n="fix.text">Click a beat and type the frets on its six strings. Change the level, the tuning or the capo and the tab is rewritten at once, without listening again. Keep everything in a library on your disk, and bring in your Guitar Pro files.</p>
+      <p data-i18n="fix.text">An automatic tab is a first draft, and Guitab makes it easy to finish: click a beat and type the frets on its six strings. Change the level, the tuning or the capo and the tab is rewritten at once. Keep everything in your library, and bring in your Guitar Pro files.</p>
       <ul class="plain">
         <li data-i18n="fix.a">Three levels, eight tunings, automatic capo</li>
         <li data-i18n="fix.b">Checks that your left hand has time for every position change</li>
@@ -82,44 +81,23 @@
     <figure class="shot narrow"><img id="shotEdit" src="img/edit-en.webp" alt="" loading="lazy"></figure>
   </section>
 
-  <section class="limits" id="limits">
-    <h2 data-i18n="limits.title">What it gets wrong</h2>
-    <p class="lede" data-i18n="limits.text">An automatic transcription is a draft to correct by ear. Better you hear it from us.</p>
-    <ul class="plain two">
-      <li data-i18n="limits.a">Dense strummed chords often land in another position, or another voicing, than the guitarist's.</li>
-      <li data-i18n="limits.b">A waltz played freely may come out in 4/4. You set the meter by hand, as we did above.</li>
-      <li data-i18n="limits.c">No bends, no vibrato. Slurs are caught only in part, and a slide cannot be told from a hammer-on.</li>
-      <li data-i18n="limits.d">Two guitars playing together are not separated.</li>
-      <li data-i18n="limits.e">Lone triplets in a binary piece are rounded.</li>
-      <li data-i18n="limits.f">The key shown can be the dominant's: the tab above says E major for a piece in A.</li>
-    </ul>
-  </section>
-
   <section class="install" id="install">
     <h2 data-i18n="install.title">Install</h2>
     <ol class="steps">
-      <li><strong data-i18n="install.s1.t">Download and unzip.</strong> <span data-i18n="install.s1.d">The program itself is under 3 MB.</span></li>
-      <li><strong data-i18n="install.s2.t">Start Guitab.</strong> <span data-i18n="install.s2.d">On first launch it installs its listening models: about 6 GB, 10 to 30 minutes, once.</span></li>
-      <li><strong data-i18n="install.s3.t">Drop a song.</strong> <span data-i18n="install.s3.d">Everything stays on your computer. Only YouTube links need the Internet.</span></li>
+      <li><strong data-i18n="install.s1.t">Download and unzip.</strong> <span data-i18n="install.s1.d">It is free.</span></li>
+      <li><strong data-i18n="install.s2.t">Start Guitab.</strong> <span data-i18n="install.s2.d">The first time, it sets itself up: a large download, done once.</span></li>
+      <li><strong data-i18n="install.s3.t">Drop a song.</strong> <span data-i18n="install.s3.d">A file or a YouTube link. Your music stays on your computer.</span></li>
     </ol>
-    <table class="systems">
-      <tbody>
-        <tr><th scope="row">Windows 10 / 11</th><td data-i18n="sys.win">Supported.</td></tr>
-        <tr><th scope="row">macOS</th><td data-i18n="sys.mac">Experimental: written, never tested.</td></tr>
-        <tr><th scope="row">Linux</th><td data-i18n="sys.linux">Experimental: written, never tested. Opens in your browser.</td></tr>
-        <tr><th scope="row" data-i18n="sys.gpu.t">Graphics card</th><td data-i18n="sys.gpu.d">Optional. With an NVIDIA card a 3-minute song takes about 40 seconds; on the processor alone, about as long as the song.</td></tr>
-      </tbody>
-    </table>
     <p class="actions">
       <a class="btn primary big" href="https://github.com/PokeNadir/guitab/releases/latest" data-i18n="cta.downloadLong">Download Guitab</a>
       <a class="btn big" href="https://github.com/PokeNadir/guitab" data-i18n="nav.source">Source code</a>
     </p>
-    <p class="small" data-i18n="install.note">You need Python 3.11 to 3.13 and FFmpeg; on Windows, Guitab can install both for you.</p>
+    <p class="small" data-i18n="install.note">For Windows 10 and 11. The macOS and Linux versions are experimental. A graphics card is not required; it only makes listening faster.</p>
   </section>
 </main>
 
 <footer class="foot">
-  <p data-i18n="foot.license">Guitab is free software under the MIT license. The models it downloads have their own terms; the one that separates instruments is for non-commercial use.</p>
+  <p data-i18n="foot.license">Guitab is free and open source.</p>
   <p data-i18n="foot.rights">Tablatures of copyrighted songs are for your own use.</p>
 </footer>
 

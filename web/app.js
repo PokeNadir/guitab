@@ -884,6 +884,7 @@ I18N.onChange(translatePage);
   try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   setOptions({ ...info.defaults, ...(saved && saved.options) });
   if (info.setup_needed) openSetup();
+  welcomeIfFirstLaunch();
   if (saved && saved.sensitivity) setParams({ sensitivity: saved.sensitivity });
   // reprise après un rechargement de la page
   let last = null;

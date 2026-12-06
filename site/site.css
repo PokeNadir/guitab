@@ -94,19 +94,12 @@ h2 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.12; font-weight: 650; l
 .shot.narrow { max-width: 520px; justify-self: end; }
 .plain { list-style: none; padding: 0; margin-top: 22px; }
 .plain li { padding: 11px 0; border-top: 1px solid var(--line); color: var(--ink-2); max-width: 60ch; }
-.plain.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
 
-.limits .lede { margin-top: 12px; }
-.limits .plain li { color: var(--ink); }
 
 .steps { margin-top: 26px; padding: 0; list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .steps li { counter-increment: step; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--ink-2); }
 .steps li::before { content: counter(step); display: block; font-size: 28px; font-weight: 650; color: var(--ink); line-height: 1.2; margin-bottom: 6px; }
 .steps strong { display: block; color: var(--ink); font-weight: 600; }
-.systems { margin-top: 36px; width: 100%; border-collapse: collapse; font-size: 16px; }
-.systems th, .systems td { text-align: left; vertical-align: top; padding: 12px 0; border-top: 1px solid var(--line); }
-.systems th { width: 12em; font-weight: 600; padding-right: 24px; }
-.systems td { color: var(--ink-2); }
 .actions { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
 .lead .actions { margin-top: 26px; }
 .small { margin-top: 16px; color: var(--ink-3); font-size: 15px; max-width: 70ch; }
@@ -128,11 +121,9 @@ h2 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.12; font-weight: 650; l
   .split, .split.flip { grid-template-columns: 1fr; gap: 28px; }
   .split.flip .copy { order: 0; }
   .shot.narrow { justify-self: start; }
-  .plain.two, .steps { grid-template-columns: 1fr; gap: 0; }
-  .steps { gap: 22px; }
+  .steps { grid-template-columns: 1fr; gap: 22px; }
   main > section:not(.lead, .desk) { padding-top: 60px; }
   .sheet { padding: 14px 10px 4px; height: min(58vh, 480px); }
-  .systems th { width: 8.5em; }
   .foot { padding-inline: 16px; }
 }
 @media (pointer: coarse) {
