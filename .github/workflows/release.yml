@@ -35,6 +35,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
+      # The program must at least start and serve its interface on every system it is built for.
+      - name: Smoke test
+        shell: bash
+        run: |
+          GUITAB_HOME="$PWD" "target/release/${{ matrix.binary }}" serve --port 8055 --no-browser --jobs "$RUNNER_TEMP/jobs" &
+          for i in 1 2 3 4 5 6 7 8 9 10; do curl -sf http://127.0.0.1:8055/api/info > info.json && break; sleep 1; done
+          grep -q '"app":"guitab"' info.json
+          curl -sf http://127.0.0.1:8055/ | grep -q "<title>Guitab</title>"
+          curl -sf http://127.0.0.1:8055/api/jobs > /dev/null
       - name: Assemble
         shell: bash
         run: |

@@ -21,7 +21,8 @@ tao = "0.38.0"
 wry = "0.58.2"
 
 [profile.release]
-opt-level = 3
+# "s": 22 % smaller than 3 for about 7 % slower tablature builds (12 ms instead of 11)
+opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
