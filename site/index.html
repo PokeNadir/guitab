@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<title>Guitab — a song goes in, a guitar tab comes out</title>
+<meta name="description" content="Guitab listens to a recording on your own computer and writes a playable guitar tablature. Free, open source, six languages.">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="./">Guitab</a>
+  <nav class="bar-links" aria-label="Site">
+    <a href="#limits" data-i18n="nav.limits">What it gets wrong</a>
+    <a href="#install" data-i18n="nav.install">Install</a>
+    <a href="https://github.com/PokeNadir/guitab" data-i18n="nav.source">Source code</a>
+  </nav>
+  <label class="lang"><span class="visually-hidden" data-i18n="nav.language">Language</span>
+    <select id="lang">
+      <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
+      <option value="pt">Português</option><option value="de">Deutsch</option><option value="ja">日本語</option>
+    </select></label>
+  <a class="btn primary" href="https://github.com/PokeNadir/guitab/releases/latest" data-i18n="cta.download">Download</a>
+</header>
+
+<main>
+  <section class="lead">
+    <h1 data-i18n="lead.title">A song goes in. A tab you can play comes out.</h1>
+    <p class="lede" data-i18n="lead.text">Guitab listens to a recording on your own computer and writes the guitar tablature: the melody, the bass and the chords, with fingerings a guitarist would choose. Free and open source.</p>
+    <p class="actions">
+      <a class="btn primary big" href="https://github.com/PokeNadir/guitab/releases/latest" data-i18n="cta.downloadLong">Download Guitab</a>
+      <a class="btn big" href="#install" data-i18n="cta.how">How to install</a>
+    </p>
+  </section>
+
+  <!-- The page's proof is the product itself: a tablature Guitab wrote, playable here. -->
+  <section class="desk" aria-labelledby="demoTitle">
+    <div class="player">
+      <button type="button" class="btn primary play" id="play" disabled>
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4.2v11.6L16 10 6 4.2Z"/><path class="i-pause" d="M6.5 4.5v11M13.5 4.5v11"/></svg>
+        <span id="playLabel" data-i18n="demo.play">Play</span></button>
+      <button type="button" class="btn icon-only" id="stop" disabled data-i18n-attr="aria-label:demo.stop" aria-label="Back to the start">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.2" fill="currentColor" stroke="none"/></svg></button>
+      <span class="position" id="position"></span>
+      <label class="speed"><span data-i18n="demo.speed">Speed</span>
+        <select id="speed"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></label>
+    </div>
+    <div class="sheet">
+      <h2 id="demoTitle">Gran Vals — Francisco Tárrega</h2>
+      <div id="score"></div>
+      <noscript><img src="img/app-en.webp" alt="A tablature written by Guitab" width="2040" height="1275"></noscript>
+    </div>
+    <p class="caption" data-i18n="demo.caption">Written by Guitab from a public-domain recording of Tárrega's Gran Vals. The meter was set to 3/4 by hand; not a single note was corrected. Press Play and judge for yourself.</p>
+  </section>
+
+  <section class="split">
+    <div class="copy">
+      <h2 data-i18n="hear.title">It hears who is playing</h2>
+      <dl class="facts">
+        <div><dt data-i18n="hear.guitar.t">A guitar alone</dt><dd data-i18n="hear.guitar.d">The notes actually played, read by a model trained on solo guitar, with harmonics, rolled chords, slurs and body hits where they can be heard.</dd></div>
+        <div><dt data-i18n="hear.piano.t">A piano alone</dt><dd data-i18n="hear.piano.d">Read by its own model, then brought down to six strings.</dd></div>
+        <div><dt data-i18n="hear.song.t">A whole song</dt><dd data-i18n="hear.song.d">It recognises the instruments, follows the singing when there is some, and rearranges melody, bass and chords for one guitar. Untick the instruments you do not want.</dd></div>
+      </dl>
+    </div>
+    <figure class="shot"><img id="shotApp" src="img/app-en.webp" alt="" width="2040" height="1275" loading="lazy"></figure>
+  </section>
+
+  <section class="split flip">
+    <div class="copy">
+      <h2 data-i18n="fix.title">You have the last word</h2>
+      <p data-i18n="fix.text">Click a beat and type the frets on its six strings. Change the level, the tuning or the capo and the tab is rewritten at once, without listening again. Keep everything in a library on your disk, and bring in your Guitar Pro files.</p>
+      <ul class="plain">
+        <li data-i18n="fix.a">Three levels, eight tunings, automatic capo</li>
+        <li data-i18n="fix.b">Checks that your left hand has time for every position change</li>
+        <li data-i18n="fix.c">Guitar Pro, MIDI, text and print</li>
+        <li data-i18n="fix.d">English, French, Spanish, Portuguese, German, Japanese</li>
+      </ul>
+    </div>
+    <figure class="shot narrow"><img id="shotEdit" src="img/edit-en.webp" alt="" loading="lazy"></figure>
+  </section>
+
+  <section class="limits" id="limits">
+    <h2 data-i18n="limits.title">What it gets wrong</h2>
+    <p class="lede" data-i18n="limits.text">An automatic transcription is a draft to correct by ear. Better you hear it from us.</p>
+    <ul class="plain two">
+      <li data-i18n="limits.a">Dense strummed chords often land in another position, or another voicing, than the guitarist's.</li>
+      <li data-i18n="limits.b">A waltz played freely may come out in 4/4. You set the meter by hand, as we did above.</li>
+      <li data-i18n="limits.c">No bends, no vibrato. Slurs are caught only in part, and a slide cannot be told from a hammer-on.</li>
+      <li data-i18n="limits.d">Two guitars playing together are not separated.</li>
+      <li data-i18n="limits.e">Lone triplets in a binary piece are rounded.</li>
+      <li data-i18n="limits.f">The key shown can be the dominant's: the tab above says E major for a piece in A.</li>
+    </ul>
+  </section>
+
+  <section class="install" id="install">
+    <h2 data-i18n="install.title">Install</h2>
+    <ol class="steps">
+      <li><strong data-i18n="install.s1.t">Download and unzip.</strong> <span data-i18n="install.s1.d">The program itself is under 3 MB.</span></li>
+      <li><strong data-i18n="install.s2.t">Start Guitab.</strong> <span data-i18n="install.s2.d">On first launch it installs its listening models: about 6 GB, 10 to 30 minutes, once.</span></li>
+      <li><strong data-i18n="install.s3.t">Drop a song.</strong> <span data-i18n="install.s3.d">Everything stays on your computer. Only YouTube links need the Internet.</span></li>
+    </ol>
+    <table class="systems">
+      <tbody>
+        <tr><th scope="row">Windows 10 / 11</th><td data-i18n="sys.win">Supported.</td></tr>
+        <tr><th scope="row">macOS</th><td data-i18n="sys.mac">Experimental: written, never tested.</td></tr>
+        <tr><th scope="row">Linux</th><td data-i18n="sys.linux">Experimental: written, never tested. Opens in your browser.</td></tr>
+        <tr><th scope="row" data-i18n="sys.gpu.t">Graphics card</th><td data-i18n="sys.gpu.d">Optional. With an NVIDIA card a 3-minute song takes about 40 seconds; on the processor alone, about as long as the song.</td></tr>
+      </tbody>
+    </table>
+    <p class="actions">
+      <a class="btn primary big" href="https://github.com/PokeNadir/guitab/releases/latest" data-i18n="cta.downloadLong">Download Guitab</a>
+      <a class="btn big" href="https://github.com/PokeNadir/guitab" data-i18n="nav.source">Source code</a>
+    </p>
+    <p class="small" data-i18n="install.note">You need Python 3.11 to 3.13 and FFmpeg; on Windows, Guitab can install both for you.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot.license">Guitab is free software under the MIT license. The models it downloads have their own terms; the one that separates instruments is for non-commercial use.</p>
+  <p data-i18n="foot.rights">Tablatures of copyrighted songs are for your own use.</p>
+</footer>
+
+<script src="strings.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

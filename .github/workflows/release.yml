@@ -1,0 +1,69 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds Guitab for the three systems and attaches the archives
+# to a GitHub release. Each archive holds the program, the interface and the analysis engine;
+# models and libraries are installed by the program itself on first launch.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            binary: guitab.exe
+            program: Guitab.exe
+          - os: macos-latest
+            name: macos
+            binary: guitab
+            program: Guitab
+          - os: ubuntu-latest
+            name: linux
+            binary: guitab
+            program: guitab
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: Assemble
+        shell: bash
+        run: |
+          mkdir -p dist/Guitab
+          cp "target/release/${{ matrix.binary }}" "dist/Guitab/${{ matrix.program }}"
+          cp -r web engine LICENSE THIRD-PARTY.md README.md README.fr.md dist/Guitab/
+          rm -rf dist/Guitab/web/dev
+          find dist/Guitab -name __pycache__ -type d -prune -exec rm -rf {} +
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/Guitab -DestinationPath "Guitab-${{ matrix.name }}.zip"
+      - name: Archive (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: tar -C dist -czf "Guitab-${{ matrix.name }}.tar.gz" Guitab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Guitab-${{ matrix.name }}
+          path: Guitab-${{ matrix.name }}.*
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: Guitab-*
+          generate_release_notes: true

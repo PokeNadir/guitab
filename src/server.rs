@@ -1124,6 +1124,9 @@ async fn import(State(app): State<Shared>, request: Request) -> Api {
                     Some(notes) => Some(serde_json::from_str(notes.get()).map_err(|_| invalid())?),
                     None => None,
                 };
+                if !plausible_analysis(&analysis) || !state.as_ref().is_none_or(plausible_edits) {
+                    return Err(invalid());
+                }
                 let opts = Options::from_value(&bundle.options);
                 let title = given_title
                     .or_else(|| valid_title(&bundle.title))
@@ -1225,6 +1228,59 @@ async fn revalidate(mut response: Response) -> Response {
         .entry(CACHE_CONTROL)
         .or_insert(HeaderValue::from_static("no-cache"));
     response
+}
+
+/// A bundle comes from someone else's computer: before anything is built from it, its numbers
+/// must describe a piece of music that could exist (bounded length, real pitches, real strings).
+/// Out-of-range values would otherwise turn into huge grids and note lists.
+const BUNDLE_MAX_SECONDS: f64 = 3600.0;
+const BUNDLE_MAX_SLOT: i32 = 400_000;
+
+fn plausible_note(note: &crate::note::Note) -> bool {
+    note.start.is_finite()
+        && note.end.is_finite()
+        && (0.0..=BUNDLE_MAX_SECONDS).contains(&note.start)
+        && (0.0..=BUNDLE_MAX_SECONDS).contains(&note.end)
+        && (0..=127).contains(&note.pitch)
+        && note.velocity.is_finite()
+}
+
+fn plausible_analysis(analysis: &analysis::Analysis) -> bool {
+    let beats = &analysis.beats;
+    analysis.duration.is_finite()
+        && (0.0..=BUNDLE_MAX_SECONDS).contains(&analysis.duration)
+        && beats.times.len() <= 40_000
+        && beats.times.iter().all(|t| t.is_finite() && (-60.0..=BUNDLE_MAX_SECONDS).contains(t))
+        && beats.times.windows(2).all(|pair| pair[1] > pair[0])
+        && beats.downbeats.len() <= beats.times.len()
+        && beats.downbeats.iter().all(|&i| i >= 0 && (i as usize) < beats.times.len().max(1))
+        && (0..=64).contains(&beats.per_bar)
+        && analysis.notes.values().flatten().all(|notes| notes.len() <= 200_000 && notes.iter().all(plausible_note))
+        && analysis.tracks.0.iter().filter_map(|(_, notes)| notes.as_ref()).all(|notes| notes.len() <= 200_000 && notes.iter().all(plausible_note))
+        && analysis.percussion.len() <= 200_000
+        && analysis.percussion.iter().all(plausible_note)
+        && analysis.guitar_features.len() <= 200_000
+        && analysis.guitar_features.iter().all(|row| row.len() <= 8 && row.iter().all(|v| v.is_finite()))
+}
+
+fn plausible_edits(state: &EditState) -> bool {
+    let tab = |notes: &Vec<crate::fingering::TabNote>| {
+        notes.len() <= 200_000
+            && notes.iter().all(|n| {
+                (0..=BUNDLE_MAX_SLOT).contains(&n.slot)
+                    && (1..=4096).contains(&n.duration)
+                    && (0..=127).contains(&n.pitch)
+                    && (1..=6).contains(&n.string)
+                    && (0..=36).contains(&n.fret)
+                    && (-1..=1).contains(&n.rolled)
+                    && n.velocity.is_finite()
+            })
+    };
+    tab(&state.notes)
+        && state.undo.len() <= 200
+        && state.redo.len() <= 200
+        && state.undo.iter().all(tab)
+        && state.redo.iter().all(tab)
 }
 
 /// Audio and video containers accepted for upload.
