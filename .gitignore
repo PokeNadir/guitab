@@ -1,0 +1,18 @@
+# build and environments
+/target/
+/.venv/
+__pycache__/
+*.pyc
+
+# user data and downloaded models
+/jobs/
+/models/
+/modeles/
+/web/vendor/generaluser/
+/web/vendor/musescore/
+
+# tooling
+/web/dev/shots/
+*_tab/
+/guitab/static/vendor/generaluser/
+/guitab/static/vendor/musescore/
