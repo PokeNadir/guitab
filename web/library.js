@@ -59,7 +59,8 @@ function libraryRow(job) {
   const actions = document.createElement('div'); actions.className = 'actions';
   actions.append(open, rename);
   if (!isImport(job)) {               // une transcription s'emporte sur un autre ordinateur (fichier .guitab)
-    const out = document.createElement('a'); out.className = 'btn ghost'; out.href = `/api/jobs/${job.id}/file/bundle`; out.download = '';
+    const out = document.createElement('button'); out.type = 'button'; out.className = 'btn ghost';
+    out.addEventListener('click', () => exportWith(out, job.title, 'guitab', () => fetchBlob(`/api/jobs/${job.id}/file/bundle`)));
     put(out, M('library.export'));
     putAttr(out, 'aria-label', () => t('library.exportAria', { title: job.title }));
     actions.append(out);

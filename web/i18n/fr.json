@@ -440,5 +440,7 @@
   "setup.bytes": "{done} sur environ {total}",
   "unit.gb": "{n} Go",
   "unit.mb": "{n} Mo",
-  "setup.step.weights": "Téléchargement des modèles d'écoute…"
+  "setup.step.weights": "Téléchargement des modèles d'écoute…",
+  "msg.pdfExport": "Impossible de créer le PDF.",
+  "msg.export": "Impossible d'enregistrer le fichier."
 }

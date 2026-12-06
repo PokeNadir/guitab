@@ -442,5 +442,7 @@
   "setup.bytes": "{done} von etwa {total}",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",
-  "setup.step.weights": "Hörmodelle werden heruntergeladen…"
+  "setup.step.weights": "Hörmodelle werden heruntergeladen…",
+  "msg.pdfExport": "Das PDF konnte nicht erstellt werden.",
+  "msg.export": "Die Datei konnte nicht gespeichert werden."
 }

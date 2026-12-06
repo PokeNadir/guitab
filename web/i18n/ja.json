@@ -427,5 +427,7 @@
   "setup.bytes": "{done} / 約 {total}",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",
-  "setup.step.weights": "解析モデルをダウンロード中…"
+  "setup.step.weights": "解析モデルをダウンロード中…",
+  "msg.pdfExport": "PDFを作成できませんでした。",
+  "msg.export": "ファイルを保存できませんでした。"
 }

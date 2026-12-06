@@ -440,5 +440,7 @@
   "setup.bytes": "{done} of about {total}",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",
-  "setup.step.weights": "Downloading the listening models…"
+  "setup.step.weights": "Downloading the listening models…",
+  "msg.pdfExport": "The PDF could not be created.",
+  "msg.export": "The file could not be saved."
 }

@@ -529,8 +529,6 @@ function showResult(job, scroll) {
   if (job.audio && !$('audio').src.endsWith(src + '?v=' + (state.params.start || 0) + '-' + (state.params.end || 0)))
     $('audio').src = src + '?v=' + (state.params.start || 0) + '-' + (state.params.end || 0);
   $('ascii').textContent = res.ascii;
-  $('dlMidi').href = `/api/jobs/${job.id}/file/midi`;
-  $('dlTxt').href = `/api/jobs/${job.id}/file/txt`;
   $('result').hidden = false;
   refresh();
   if (scroll) showTop = true;
@@ -575,7 +573,7 @@ function drawScore(tex) {                       // texte alphaTex, ou contenu d'
   if (typeof alphaTab === 'undefined') {          // la bibliothèque d'affichage manque : on garde le texte
     selectTab('ascii');
     $('tabScore').disabled = true;
-    ['play', 'stop', 'dlGp', 'print'].forEach(id => $(id).disabled = true);
+    ['play', 'stop', 'dlGp', 'dlPdf', 'print'].forEach(id => $(id).disabled = true);
     return;
   }
   selectTab('score', false);
@@ -789,18 +787,6 @@ $('zoom').addEventListener('change', e => {
 $('print').addEventListener('click', () => {
   if (!api) return window.print();
   paintScore('light'); api.print(); paintScore();          // le papier est blanc, quel que soit le thème
-});
-$('dlGp').addEventListener('click', () => {
-  if (!api || !api.score) return;
-  try {
-    api.score.title = state.title || api.score.title || '';
-    const data = new alphaTab.exporter.Gp7Exporter().export(api.score, api.settings);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
-    a.download = (state.title || t('export.filename')).replace(/[\\/:*?"<>|]/g, '_') + '.gp';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  } catch (e) { showError(M('msg.gpExport')); }
 });
 $('exportMenu').addEventListener('click', ev => { if (ev.target.closest('.menu-list')) $('exportMenu').open = false; });
 document.addEventListener('click', ev => { if (!ev.target.closest('#exportMenu')) $('exportMenu').open = false; });
