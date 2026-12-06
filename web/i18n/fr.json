@@ -100,7 +100,7 @@
   "instrument.synth_pad": "Synthé (nappes)",
   "instrument.chromatic_percussion": "Percussions mélodiques (xylophone…)",
   "tuning.label": "Accordage",
-  "tuning.auto": "Automatique (cherche le plus adapté)",
+  "tuning.auto": "Automatique",
   "tuning.standard": "Standard",
   "tuning.drop_d": "Drop D",
   "tuning.demi_ton": "Un demi-ton plus bas",
@@ -435,5 +435,6 @@
   "tour.yours.text": "Ouvrez un fichier audio ou vidéo, ou collez un lien YouTube, puis cliquez sur « {go} ».",
   "tour.done": "Terminer",
   "player.selection": "Tout rejouer",
-  "help.know.5": "Pour travailler un passage, faites glisser la souris sur ses notes : il est rejoué en boucle."
+  "help.know.5": "Pour travailler un passage, faites glisser la souris sur ses notes : il est rejoué en boucle.",
+  "tuning.autoHint": "Guitab cherche l'accordage le plus adapté au morceau."
 }

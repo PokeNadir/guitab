@@ -51,6 +51,7 @@ function setOptions(o) {
   if (typeof o.tracks === 'string') state.tracks = o.tracks;
   if (typeof o.percussion === 'boolean') $('percussion').checked = o.percussion;
   refresh();
+  showTuningNotes();
 }
 function getParams() {
   return { sensitivity: $('sensitivity').value, start: $('start').value.trim(), end: $('end').value.trim() };
@@ -357,6 +358,13 @@ function chip(label, value) {
 function instrumentLabel(name) {
   const key = 'instrument.' + String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   return I18N.has(key) ? t(key) : String(name);
+}
+// Sous la liste des accordages : les six notes de celui qui est choisi (la liste ne porte que les noms,
+// pour qu'aucun ne soit coupé).
+let tuningList = [];
+function showTuningNotes() {
+  const id = $('tuning').value, found = tuningList.find(x => x.id === id);
+  $('tuningNotes').textContent = id === 'auto' ? t('tuning.autoHint') : found && found.strings ? found.strings.map(noteName).join(' ') : '';
 }
 function tuningLabel(id, strings) {
   const name = known('tuning.', id) ? t('tuning.' + id) : String(id || '');
@@ -756,6 +764,7 @@ original.addEventListener('emptied', () => { $('origSeek').value = 0; $('origTim
 $('origSeek').addEventListener('input', e => { original.currentTime = +e.target.value; });
 $('speed').addEventListener('change', e => { if (api) api.playbackSpeed = +e.target.value; });
 $('metronome').addEventListener('change', e => { if (api) api.metronomeVolume = e.target.checked ? 1 : 0; });
+$('tuning').addEventListener('change', showTuningNotes);
 $('loop').addEventListener('change', e => { if (api) api.isLooping = e.target.checked; });
 // Un passage sélectionné en glissant sur la partition est rejoué en boucle.
 function showSelection(selected) {
@@ -865,7 +874,9 @@ function labelChoices() {
     o.textContent = `${t(program === '25' ? 'sound.steel' : 'sound.nylon')} · ${banks[bank]}`;
   });
   [...$('capo').options].forEach(o => { if (/^[1-9]$/.test(o.value)) o.textContent = t('capo.fret', { fret: +o.value }); });
-  [...$('tuning').options].forEach(o => { o.textContent = tuningLabel(o.value, (tunings.find(x => x.id === o.value) || {}).strings); });
+  tuningList = tunings;
+  [...$('tuning').options].forEach(o => { o.textContent = known('tuning.', o.value) ? t('tuning.' + o.value) : o.value; });
+  showTuningNotes();
 }
 function translateLive() {
   live.forEach((m, el) => { if (el.isConnected || el.dataset.keep) el.textContent = say(m); else live.delete(el); });

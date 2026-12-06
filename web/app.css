@@ -208,7 +208,7 @@ p.help { margin-bottom: 10px; }
 .position { min-width: 7em; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .scorebar .inline { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; }
 .scorebar select { width: auto; }
-.scorebar #sound { max-width: 13em; text-overflow: ellipsis; }
+.scorebar #sound { max-width: 100%; }
 .scorebar .grow { flex: 1; }
 #moreToggle { display: none; }
 .toggle { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border-radius: var(--radius); cursor: pointer; color: var(--ink-2); font-size: 14px; }
@@ -351,6 +351,12 @@ body.imported #dlTxt, body.imported .fixes, body.imported #original { display: n
 @media (min-width: 1001px) and (max-width: 1560px) {
   .scorebar .inline .lbl { display: none; }
 }
+/* plus étroit encore : « Mode jeu » se réduit à son icône, pour que la rangée tienne */
+@media (min-width: 1001px) and (max-width: 1400px) {
+  #focusMode span { display: none; }
+  #focusMode { width: 36px; padding: 0; }
+  .scorebar { gap: 8px; }
+}
 /* ---------------------------------------------------------------- écrans étroits */
 @media (max-width: 1000px) {
   .topnav .btn span { display: none; }
@@ -391,7 +397,7 @@ body.imported #dlTxt, body.imported .fixes, body.imported #original { display: n
   dialog.library[open] { display: block; overflow-y: auto; }
   dialog.library .history { overflow: visible; }
   .history .btn.ghost { padding: 0 8px; }
-  .lib-filters select { flex-basis: 140px; }
+  .lib-filters select { flex-basis: 100%; }
   .history .what strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .dropzone { padding: 36px 16px; }
   /* une seule rangée de lecture ; le reste derrière « Plus » */

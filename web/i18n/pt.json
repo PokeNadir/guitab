@@ -100,7 +100,7 @@
   "instrument.synth_pad": "Sintetizador (pads)",
   "instrument.chromatic_percussion": "Percussão melódica (xilofone…)",
   "tuning.label": "Afinação",
-  "tuning.auto": "Automática (procura a mais adequada)",
+  "tuning.auto": "Automática",
   "tuning.standard": "Padrão",
   "tuning.drop_d": "Drop D",
   "tuning.demi_ton": "Meio tom abaixo",
@@ -435,5 +435,6 @@
   "tour.yours.text": "Abra um arquivo de áudio ou vídeo, ou cole um link do YouTube, e clique em “{go}”.",
   "tour.done": "Concluir",
   "player.selection": "Tocar tudo",
-  "help.know.5": "Para estudar um trecho, arraste o mouse sobre as notas: ele toca em loop."
+  "help.know.5": "Para estudar um trecho, arraste o mouse sobre as notas: ele toca em loop.",
+  "tuning.autoHint": "O Guitab procura a afinação que melhor se encaixa na música."
 }

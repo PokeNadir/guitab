@@ -99,7 +99,7 @@
   "instrument.synth_pad": "シンセ（パッド）",
   "instrument.chromatic_percussion": "鍵盤打楽器（シロフォンなど）",
   "tuning.label": "チューニング",
-  "tuning.auto": "自動（いちばん合うものを探す）",
+  "tuning.auto": "自動",
   "tuning.standard": "スタンダード",
   "tuning.drop_d": "ドロップD",
   "tuning.demi_ton": "半音下げ",
@@ -110,7 +110,7 @@
   "tuning.baryton": "バリトン",
   "capo.label": "カポ",
   "capo.none": "カポなし",
-  "capo.auto": "自動（コードが押さえやすくなる位置）",
+  "capo.auto": "自動（コードを易しく）",
   "capo.fret": "{fret}フレット",
   "capo.note": "{fret}フレットにカポを付けてください。タブ譜の数字はカポから数えます（0＝カポを付けた状態の開放弦）。",
   "meter.label": "拍子",
@@ -422,5 +422,6 @@
   "tour.yours.text": "音声や動画のファイルを開くか、YouTubeのリンクを貼り付けて、「{go}」をクリックします。",
   "tour.done": "完了",
   "player.selection": "全体を再生",
-  "help.know.5": "一部を練習するには、その音の上をドラッグします。その範囲が繰り返し再生されます。"
+  "help.know.5": "一部を練習するには、その音の上をドラッグします。その範囲が繰り返し再生されます。",
+  "tuning.autoHint": "曲にいちばん合うチューニングをGuitabが探します。"
 }

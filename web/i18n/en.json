@@ -100,7 +100,7 @@
   "instrument.synth_pad": "Synth (pads)",
   "instrument.chromatic_percussion": "Tuned percussion (xylophone…)",
   "tuning.label": "Tuning",
-  "tuning.auto": "Automatic (finds the best fit)",
+  "tuning.auto": "Automatic",
   "tuning.standard": "Standard",
   "tuning.drop_d": "Drop D",
   "tuning.demi_ton": "Half step down",
@@ -435,5 +435,6 @@
   "tour.yours.text": "Open an audio or video file, or paste a YouTube link, then click “{go}”.",
   "tour.done": "Finish",
   "player.selection": "Play everything",
-  "help.know.5": "To work on a passage, drag the mouse across its notes: it plays in a loop."
+  "help.know.5": "To work on a passage, drag the mouse across its notes: it plays in a loop.",
+  "tuning.autoHint": "Guitab looks for the tuning that fits the piece best."
 }

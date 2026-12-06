@@ -102,7 +102,7 @@
   "instrument.synth_pad": "Synthesizer (Flächen)",
   "instrument.chromatic_percussion": "Stabspiele (Xylofon…)",
   "tuning.label": "Stimmung",
-  "tuning.auto": "Automatisch (sucht die passendste)",
+  "tuning.auto": "Automatisch",
   "tuning.standard": "Standard",
   "tuning.drop_d": "Drop D",
   "tuning.demi_ton": "Halbton tiefer",
@@ -437,5 +437,6 @@
   "tour.yours.text": "Öffne eine Audio- oder Videodatei oder füge einen YouTube-Link ein und klick auf „{go}“.",
   "tour.done": "Fertig",
   "player.selection": "Alles abspielen",
-  "help.know.5": "Um eine Stelle zu üben, zieh mit der Maus über ihre Noten: Sie läuft in Schleife."
+  "help.know.5": "Um eine Stelle zu üben, zieh mit der Maus über ihre Noten: Sie läuft in Schleife.",
+  "tuning.autoHint": "Guitab sucht die Stimmung, die am besten zum Stück passt."
 }
