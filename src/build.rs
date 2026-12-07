@@ -397,7 +397,7 @@ fn sources<'a>(analysis: &'a Analysis, opts: &Options) -> Sources<'a> {
             .filter_map(|(_, notes)| notes.as_deref())
             .filter(|notes| notes.len() >= 5)
             .collect();
-        let lead = lead_notes(&candidates, analysis.duration);
+        let lead = lead_notes(&candidates, everything, analysis.duration);
         out.lead = (lead.len() >= 8).then_some(lead);
     }
     out.everything = Cow::Borrowed(everything);
