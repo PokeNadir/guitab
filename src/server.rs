@@ -674,6 +674,26 @@ struct Head {
     schema: Option<u32>,
 }
 
+/// An analysis made before note salience existed gets it measured from the listening
+/// copy of the recording; no model runs again. Without it, or if the engine fails, the
+/// tablature is simply built as before.
+async fn measure_salience(app: &Shared, dir: &FsPath) {
+    let recording = dir.join("ecoute.mp3");
+    let wanted = analysis::load(dir).is_some_and(|a| !a.salience && a.tracks.0.iter().any(|(_, t)| t.is_some()));
+    if !wanted || !recording.exists() {
+        return;
+    }
+    let args: Vec<OsString> = vec![
+        "salience".into(),
+        "--analysis".into(),
+        dir.join(analysis::FILE).into(),
+        "--recording".into(),
+        recording.into(),
+    ];
+    let run = app.worker.run(&args, |_, _| {}, std::future::pending());
+    let _ = tokio::time::timeout(std::time::Duration::from_secs(180), run).await;
+}
+
 /// `result.json` of a job. A result written by an older version is rebuilt from the
 /// analysis (keeping manual edits) instead of being served stale.
 async fn current_result(app: &Shared, id: &str, dir: &FsPath) -> Result<String, ApiError> {
@@ -683,14 +703,18 @@ async fn current_result(app: &Shared, id: &str, dir: &FsPath) -> Result<String, 
     if head.schema == Some(build::SCHEMA) {
         return Ok(text);
     }
+    measure_salience(app, dir).await;
     let (id, dir) = (id.to_string(), dir.to_path_buf());
     app.blocking(move |app| {
         let analysis = analysis::load(&dir).ok_or_else(gone)?;
         let meta = app.store.meta(&dir).ok_or_else(gone)?;
         let opts = Options::from_value(&meta["options"]);
         let title = meta["title"].as_str().unwrap_or("");
-        let edited =
-            EditState::load(&dir).and_then(|state| build::build(&analysis, &opts, title, Some(state), None).ok());
+        // notes kept as they were only when they were edited by hand; an untouched
+        // tablature is written again, with whatever the new version does better
+        let edited = EditState::load(&dir)
+            .filter(|state| state.edits > 0)
+            .and_then(|state| build::build(&analysis, &opts, title, Some(state), None).ok());
         let built = match edited {
             Some(built) => built,
             None => build::build(&analysis, &opts, title, None, None).map_err(|_| gone())?,
@@ -1127,6 +1151,9 @@ async fn import(State(app): State<Shared>, request: Request) -> Api {
                 if !plausible_analysis(&analysis) || !state.as_ref().is_none_or(plausible_edits) {
                     return Err(invalid());
                 }
+                // notes travel with the file only to carry manual edits; untouched, the
+                // tablature is written again by this version
+                let state = state.filter(|state| state.edits > 0);
                 let opts = Options::from_value(&bundle.options);
                 let title = given_title
                     .or_else(|| valid_title(&bundle.title))
@@ -1250,17 +1277,35 @@ fn plausible_analysis(analysis: &analysis::Analysis) -> bool {
     analysis.duration.is_finite()
         && (0.0..=BUNDLE_MAX_SECONDS).contains(&analysis.duration)
         && beats.times.len() <= 40_000
-        && beats.times.iter().all(|t| t.is_finite() && (-60.0..=BUNDLE_MAX_SECONDS).contains(t))
+        && beats
+            .times
+            .iter()
+            .all(|t| t.is_finite() && (-60.0..=BUNDLE_MAX_SECONDS).contains(t))
         && beats.times.windows(2).all(|pair| pair[1] > pair[0])
         && beats.downbeats.len() <= beats.times.len()
-        && beats.downbeats.iter().all(|&i| i >= 0 && (i as usize) < beats.times.len().max(1))
+        && beats
+            .downbeats
+            .iter()
+            .all(|&i| i >= 0 && (i as usize) < beats.times.len().max(1))
         && (0..=64).contains(&beats.per_bar)
-        && analysis.notes.values().flatten().all(|notes| notes.len() <= 200_000 && notes.iter().all(plausible_note))
-        && analysis.tracks.0.iter().filter_map(|(_, notes)| notes.as_ref()).all(|notes| notes.len() <= 200_000 && notes.iter().all(plausible_note))
+        && analysis
+            .notes
+            .values()
+            .flatten()
+            .all(|notes| notes.len() <= 200_000 && notes.iter().all(plausible_note))
+        && analysis
+            .tracks
+            .0
+            .iter()
+            .filter_map(|(_, notes)| notes.as_ref())
+            .all(|notes| notes.len() <= 200_000 && notes.iter().all(plausible_note))
         && analysis.percussion.len() <= 200_000
         && analysis.percussion.iter().all(plausible_note)
         && analysis.guitar_features.len() <= 200_000
-        && analysis.guitar_features.iter().all(|row| row.len() <= 8 && row.iter().all(|v| v.is_finite()))
+        && analysis
+            .guitar_features
+            .iter()
+            .all(|row| row.len() <= 8 && row.iter().all(|v| v.is_finite()))
 }
 
 fn plausible_edits(state: &EditState) -> bool {
@@ -1285,13 +1330,17 @@ fn plausible_edits(state: &EditState) -> bool {
 
 /// Audio and video containers accepted for upload.
 const MEDIA_EXTENSIONS: [&str; 24] = [
-    "mp3", "wav", "flac", "m4a", "ogg", "oga", "opus", "aac", "wma", "aiff", "aif", "mp4", "m4v", "mkv", "mov",
-    "webm", "avi", "wmv", "flv", "mpg", "mpeg", "3gp", "mka", "weba",
+    "mp3", "wav", "flac", "m4a", "ogg", "oga", "opus", "aac", "wma", "aiff", "aif", "mp4", "m4v", "mkv", "mov", "webm",
+    "avi", "wmv", "flv", "mpg", "mpeg", "3gp", "mka", "weba",
 ];
 
 fn is_local_host(value: &str) -> bool {
     let host = value.rsplit_once(':').map_or(value, |(host, port)| {
-        if port.bytes().all(|b| b.is_ascii_digit()) { host } else { value }
+        if port.bytes().all(|b| b.is_ascii_digit()) {
+            host
+        } else {
+            value
+        }
     });
     matches!(host, "127.0.0.1" | "localhost" | "[::1]")
 }
@@ -1306,7 +1355,9 @@ async fn local_only(request: Request, next: axum::middleware::Next) -> Response 
         let header = |name: &str| headers.get(name).and_then(|value| value.to_str().ok());
         let host_ok = header("host").is_some_and(is_local_host);
         let origin_ok = header("origin").is_none_or(|origin| {
-            origin.split_once("://").is_some_and(|(scheme, host)| scheme == "http" && is_local_host(host))
+            origin
+                .split_once("://")
+                .is_some_and(|(scheme, host)| scheme == "http" && is_local_host(host))
         });
         let site_ok = header("sec-fetch-site").is_none_or(|site| site != "cross-site");
         host_ok && origin_ok && site_ok

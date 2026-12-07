@@ -12,15 +12,16 @@ use crate::arrange::{self, arrange_fingerstyle, BEGINNER};
 use crate::codes::{Message, NO_PLAYABLE_NOTES, NO_USABLE_NOTES, WARN_BELOW_TUNING, WARN_FEW_NOTES, WARN_SHAKY_MELODY};
 use crate::edits::{BassFrom, Change, EditState, MelodyFrom, Voices};
 use crate::fingering::{self, Fingerer, Grid, Guitar, Role, TabNote, STANDARD_TUNING, TUNINGS};
+use crate::lead::lead_notes;
 use crate::melody::main_line;
 use crate::note::{credible_melody, estimate_key, Note};
-use crate::num::{common_phase, diff, median, round_n};
+use crate::num::{bar_length, common_phase, diff, median, round_n, steady_beats};
 use crate::options::{Options, AUTO, FAITHFUL, FINGERSTYLE};
 use crate::render;
 
 /// Beyond this, the user is asked to pick an excerpt.
 pub const MAX_MINUTES: u32 = 12;
-pub const SCHEMA: u32 = 2;
+pub const SCHEMA: u32 = 3;
 
 const GUITAR: &str = "guitare";
 const PIANO: &str = "piano";
@@ -154,6 +155,8 @@ pub struct BuildResult {
     pub highest_fret: i32,
     pub difficulty: Difficulty,
     pub start_time: f64,
+    /// When each beat of the score falls in the recording (s), from the first bar on.
+    pub beat_times: Vec<f64>,
     pub separated: bool,
     pub source: &'static str,
     pub mode_used: &'static str,
@@ -206,16 +209,21 @@ fn has_singing(instruments: Option<&Ordered<f64>>) -> bool {
 
 /// True when the piece is played on guitar (one or two), without vocals. The model
 /// sometimes takes a classical guitar for a piano or strings, so the guitar only has
-/// to dominate clearly. "Drum" hits do not count: percussive guitar playing makes some.
+/// to dominate clearly. "Drum" hits alone do not count: percussive guitar playing makes
+/// some. A band led by a guitar gives itself away otherwise: a real bass line under a
+/// drum kit, or a good share of distorted guitar.
 fn is_solo_guitar(instruments: &Ordered<f64>) -> bool {
     let total = pitched(instruments);
+    let count = |name: &str| instruments.get(name).copied().unwrap_or(0.0);
     let guitar: f64 = instruments
         .0
         .iter()
         .filter(|(name, _)| name.contains("Guitar") || name == "Bass")
         .map(|(_, n)| *n)
         .sum();
-    total >= 20.0 && guitar >= 0.6 * total && !has_singing(Some(instruments))
+    let rhythm_section = count("Bass") >= 0.05 * total && count("Drums") >= 300.0;
+    let electric = count("Guitar (distortion)") >= 0.12 * total;
+    total >= 20.0 && guitar >= 0.6 * total && !has_singing(Some(instruments)) && !rhythm_section && !electric
 }
 
 fn is_solo_piano(instruments: &Ordered<f64>) -> bool {
@@ -238,6 +246,8 @@ struct Sources<'a> {
     harmony: Cow<'a, [Note]>,
     bass: Option<Cow<'a, [Note]>>,
     melody: Option<Cow<'a, [Note]>>,
+    /// Notes of the instrument leading each passage, when the analysis can tell.
+    lead: Option<Vec<Note>>,
     exact: Cow<'a, [Note]>,
 }
 
@@ -316,6 +326,7 @@ fn sources<'a>(analysis: &'a Analysis, opts: &Options) -> Sources<'a> {
         harmony: Cow::Borrowed(&[]),
         bass: None,
         melody: None,
+        lead: None,
         exact: Cow::Borrowed(&[]),
     };
 
@@ -376,6 +387,19 @@ fn sources<'a>(analysis: &'a Analysis, opts: &Options) -> Sources<'a> {
         .into_iter()
         .find(|n| !n.is_empty())
         .unwrap_or(harmony);
+    if analysis.salience {
+        // the tune of the instruments: that of whichever leads each passage
+        let candidates: Vec<&[Note]> = analysis
+            .tracks
+            .0
+            .iter()
+            .filter(|(name, _)| name != "Bass" && name != "Drums")
+            .filter_map(|(_, notes)| notes.as_deref())
+            .filter(|notes| notes.len() >= 5)
+            .collect();
+        let lead = lead_notes(&candidates, analysis.duration);
+        out.lead = (lead.len() >= 8).then_some(lead);
+    }
     out.everything = Cow::Borrowed(everything);
     out.harmony = Cow::Borrowed(harmony);
     out.bass = bass.map(Cow::Borrowed);
@@ -407,12 +431,57 @@ struct Rhythm {
     bpm: f64,
 }
 
+/// Whether beats divide in three. Judged on every set of notes the analysis holds (the
+/// solo guitar reading, the bass, each instrument), because a triplet feel that is plain
+/// on one clean line drowns in the onsets of a whole mix.
+fn ternary_feel(analysis: &Analysis, beats: &[f64], used: &[f64]) -> bool {
+    let starts = |notes: &[Note]| notes.iter().map(|n| n.start).collect::<Vec<f64>>();
+    let mut sets = vec![used.to_vec()];
+    sets.extend(
+        [GUITAR, "basse"]
+            .iter()
+            .filter_map(|key| analysis.stored(key))
+            .map(starts),
+    );
+    sets.extend(
+        analysis
+            .tracks
+            .0
+            .iter()
+            .filter_map(|(_, notes)| notes.as_deref())
+            .filter(|notes| notes.len() >= 150)
+            .map(starts),
+    );
+    let (mut binary, mut ternary) = (f64::INFINITY, f64::INFINITY);
+    for set in &sets {
+        let Some((two, three)) = fingering::division_fit(beats, set) else {
+            continue;
+        };
+        if three <= 0.7 && three <= 0.75 * two {
+            ternary = ternary.min(three);
+        }
+        if two <= 0.7 && two <= 0.75 * three {
+            binary = binary.min(two);
+        }
+    }
+    ternary < binary
+}
+
+/// Seconds; past this, three tracked beats are a bar of 3/4, not one beat of 6/8.
+const SLOWEST_TERNARY_BEAT: f64 = 1.0;
+
 /// Beats, beats per bar, first downbeat and ternary feel, from the detection and the
 /// corrections asked for.
 fn resolve_rhythm(analysis: &Analysis, opts: &Options, onsets: &[f64]) -> Rhythm {
     let mut times = analysis.beats.times.clone();
     let mut down = analysis.beats.downbeats.clone();
     let mut per_bar = analysis.beats.per_bar;
+    if let Some((steady, moved)) = steady_beats(&times, &down) {
+        // the bar length was counted over the beats as detected: count it again
+        per_bar = bar_length(&moved).unwrap_or(per_bar);
+        times = steady;
+        down = moved;
+    }
 
     let regroup = |times: &mut Vec<f64>, down: &mut Vec<i64>, by: i64| {
         let phase = common_phase(down, by);
@@ -445,8 +514,12 @@ fn resolve_rhythm(analysis: &Analysis, opts: &Options, onsets: &[f64]) -> Rhythm
         per_bar = beats as i64;
         ternary = feel;
     } else {
-        let feel = fingering::ternary_feel(&times, onsets);
-        if per_bar == 6 && !feel && times.len() >= 12 {
+        let feel = ternary_feel(analysis, &times, onsets);
+        if per_bar == 6 && !feel && times.len() >= 12 && 3.0 * median(diff(&times)) > SLOWEST_TERNARY_BEAT {
+            // six slow beats: two bars of 3/4 rather than a 6/8 with a beat that long
+            per_bar = 3;
+            ternary = false;
+        } else if per_bar == 6 && !feel && times.len() >= 12 {
             // the tracker counted the eighths of a 6/8 bar: group them by three
             regroup(&mut times, &mut down, 3);
             per_bar = 2;
@@ -732,7 +805,7 @@ fn tablature(
             octave,
             stage.key,
             stage.shaky_melody,
-            &src.everything,
+            src.lead.as_deref().unwrap_or(&src.everything),
         );
         voices.melody_from = Some(arranged.melody_from);
         voices.bass_from = Some(arranged.bass_from);
@@ -905,6 +978,12 @@ pub fn build(
             fast_moves: m.fast_moves,
         },
         start_time: round_n(grid.time(0), 3),
+        beat_times: {
+            let last = notes.iter().map(|n| n.slot + n.duration).max().unwrap_or(0);
+            (0..=last.max(0) / grid.per_beat + 1)
+                .map(|beat| round_n(grid.time(beat * grid.per_beat), 3))
+                .collect()
+        },
         separated: stage.src.separated,
         source: stage.src.source,
         mode_used: stage.mode,

@@ -26,6 +26,8 @@
   "player.bar": "Bar",
   "player.speed": "Speed",
   "player.speedAria": "Playback speed",
+  "player.volume": "Volume",
+  "player.volumeAria": "Playback volume",
   "player.more": "More",
   "player.sound": "Sound",
   "player.soundAria": "Guitar sound",

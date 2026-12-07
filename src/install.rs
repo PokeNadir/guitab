@@ -637,7 +637,9 @@ impl Setup {
                 let expected = (if cuda { WEIGHT_ENV_CUDA } else { WEIGHT_ENV_CPU } + WEIGHT_REST) * MEGABYTE;
                 // a download and its unpacked copy coexist for a moment: never show more than
                 // the total, and never go back
-                let shown = measured.min(expected / 100 * 99).max(status.bytes_done.min(expected / 100 * 99));
+                let shown = measured
+                    .min(expected / 100 * 99)
+                    .max(status.bytes_done.min(expected / 100 * 99));
                 status.bytes_total = expected;
                 status.bytes_done = shown;
                 status.fraction = shown as f64 / expected as f64;

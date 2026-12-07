@@ -236,29 +236,46 @@ impl TabNote {
     }
 }
 
-/// True when notes fall on thirds of the beat (shuffle, swing, 6/8, 12/8).
-pub fn ternary_feel(beats: &[f64], onsets: &[f64]) -> bool {
-    if beats.len() < 4 || onsets.len() < 12 {
-        return false;
+/// How well onsets sit on beats cut in four and in six: (binary, ternary), each 0 for a
+/// perfect fit and 1 for onsets that ignore the division. None with too few onsets.
+pub fn division_fit(beats: &[f64], onsets: &[f64]) -> Option<(f64, f64)> {
+    if beats.len() < 4 {
+        return None;
     }
     let index: Vec<f64> = (0..beats.len()).map(|i| i as f64).collect();
-    let off: Vec<f64> = onsets
+    let (first, last) = (beats[0], beats[beats.len() - 1]);
+    // notes struck together count once
+    let mut heard: Vec<i64> = onsets
         .iter()
-        .map(|t| fmod(interp(*t, beats, &index), 1.0))
-        .filter(|f| *f > 0.12 && *f < 0.88)
+        .filter(|t| **t > first && **t < last)
+        .map(|t| (t * 100.0).round() as i64)
         .collect();
-    if off.len() < 8 {
-        return false;
+    heard.sort_unstable();
+    heard.dedup();
+    if heard.len() < 80 {
+        return None;
     }
-    let near = |targets: &[f64]| -> usize {
-        targets
+    let inside: Vec<f64> = heard
+        .iter()
+        .map(|t| fmod(interp(*t as f64 / 100.0, beats, &index), 1.0))
+        .collect();
+    let fit = |parts: f64| -> f64 {
+        // the detection lags a little behind the playing: judged once that lag is removed
+        let turn = std::f64::consts::TAU * parts;
+        let (sin, cos) = inside
             .iter()
-            .map(|t| off.iter().filter(|f| (**f - t).abs() < 0.07).count())
-            .sum()
+            .fold((0.0, 0.0), |(s, c), f| (s + (f * turn).sin(), c + (f * turn).cos()));
+        let lag = sin.atan2(cos) / turn;
+        let off: f64 = inside
+            .iter()
+            .map(|f| {
+                let x = (f - lag) * parts;
+                (x - x.round()).abs()
+            })
+            .sum();
+        4.0 * off / inside.len() as f64
     };
-    let thirds = near(&[1.0 / 3.0, 2.0 / 3.0]);
-    let binary = near(&[0.25, 0.5, 0.75]);
-    thirds as f64 > 1.5 * binary as f64 && thirds as f64 >= 0.4 * off.len() as f64
+    Some((fit(4.0), fit(6.0)))
 }
 
 /// Maps real time (seconds) to the grid of sixteenths, following the detected beats.
@@ -273,9 +290,22 @@ pub struct Grid {
     pub bar: i32,
     offset: i32,
     latency: f64,
-    fine_bars: Option<HashSet<i64>>,
-    all_fine: bool,
+    resolution: Option<Resolution>,
 }
+
+/// How finely onsets are written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Resolution {
+    /// Always the nearest eighth.
+    Eighths,
+    /// The nearest sixteenth when the onset clearly sits on it, the eighth otherwise.
+    Clear,
+    /// Always the nearest sixteenth.
+    Sixteenths,
+}
+
+/// How close to a sixteenth (in sixteenths) an onset must be to be written there.
+const CLEAR_SIXTEENTH: f64 = 0.35;
 
 impl Grid {
     /// `beats` needs at least two strictly increasing times.
@@ -305,8 +335,7 @@ impl Grid {
             bar: beats_per_bar * per_beat,
             offset: 0,
             latency: 0.0,
-            fine_bars: None,
-            all_fine: false,
+            resolution: None,
         }
     }
 
@@ -325,53 +354,39 @@ impl Grid {
     }
 
     /// Prepares a "musical" quantisation: removes the systematic lag between detected
-    /// onsets and the grid, and finds the bars that really hold sixteenths (elsewhere
-    /// notes snap to eighths). `resolution`: auto, croche (never) or double (always).
+    /// onsets and the grid, and sets how finely onsets are written. `resolution`: auto
+    /// (a sixteenth where one is clearly played), croche (never) or double (always).
     pub fn calibrate(&mut self, onsets: &[f64], resolution: &str) {
-        let mut fine = HashSet::new();
-        self.all_fine = resolution == "double";
+        self.resolution = Some(match resolution {
+            "double" => Resolution::Sixteenths,
+            "croche" => Resolution::Eighths,
+            _ => Resolution::Clear,
+        });
         if onsets.is_empty() {
-            self.fine_bars = Some(fine);
             return;
         }
-        let mut u: Vec<f64> = onsets.iter().map(|t| self.position(*t)).collect();
-        let lag = median(u.iter().map(|x| fmod(x + 0.5, 1.0) - 0.5).collect());
+        let lag = median(
+            onsets
+                .iter()
+                .map(|t| fmod(self.position(*t) + 0.5, 1.0) - 0.5)
+                .collect(),
+        );
         if lag.abs() < 0.4 {
             self.latency += lag;
-            for x in &mut u {
-                *x -= lag;
-            }
         }
-        if resolution == "auto" {
-            let mut bars: BTreeMap<i64, (usize, usize)> = BTreeMap::new();
-            for x in &u {
-                let nearest = x.round_ties_even();
-                let odd = fmod(nearest, 2.0) == 1.0 && (x - nearest).abs() < 0.3;
-                let entry = bars.entry((x / self.bar as f64).floor() as i64).or_default();
-                entry.0 += 1;
-                entry.1 += odd as usize;
-            }
-            for (bar, (inside, odd)) in bars {
-                if odd >= 2 && odd as f64 >= 0.25 * inside as f64 {
-                    fine.insert(bar);
-                }
-            }
-        }
-        self.fine_bars = Some(fine);
     }
 
-    /// Onset slot: snapped to the eighth, or to the sixteenth when the bar holds some.
+    /// Onset slot. Snapping every onset to the eighth moved a third of them by more
+    /// than 60 ms on real recordings; a played sixteenth is written wherever it is clear.
     pub fn slot(&self, t: f64) -> i32 {
         let u = self.position(t);
         let nearest = round_i(u);
-        let Some(fine_bars) = &self.fine_bars else {
-            return nearest as i32;
-        };
-        let fine = self.all_fine || fine_bars.contains(&(floordiv(u, self.bar as f64) as i64));
-        if fine && (self.all_fine || (u - nearest as f64).abs() <= 0.35) {
-            return nearest as i32;
+        let clear = (u - nearest as f64).abs() <= CLEAR_SIXTEENTH;
+        match self.resolution {
+            None | Some(Resolution::Sixteenths) => nearest as i32,
+            Some(Resolution::Clear) if clear => nearest as i32,
+            _ => (2 * round_i(u / 2.0)) as i32,
         }
-        (2 * round_i(u / 2.0)) as i32
     }
 
     pub fn slot_end(&self, t: f64) -> i32 {

@@ -280,6 +280,14 @@ dialog .help { margin-top: 12px; }
 input[type=number] { font: inherit; color: var(--ink); background: var(--control); height: 36px; border: 1px solid transparent;
   border-radius: var(--radius); padding: 0 10px; width: 100%; caret-color: var(--accent); }
 input[type=number]:hover { background: var(--control-hover); }
+/* a number and its unit read as one field */
+.unit-field { display: inline-flex; align-items: center; background: var(--control); border-radius: var(--radius); padding-right: 10px; color: var(--ink-2); }
+.unit-field:hover { background: var(--control-hover); }
+.unit-field input[type=number] { width: 4.2em; background: transparent; text-align: right; padding-right: 4px; }
+.unit-field input[type=number]:hover { background: transparent; }
+.scorebar .volume input[type=range] { width: 110px; margin: 0; }
+.scorebar .volume .icon { color: var(--ink-2); }
+.scorebar .volume .lbl { display: none; }
 .dialog-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .dialog-actions .grow { flex: 1; }
 dialog .notice { margin: 12px 0 0; }
@@ -411,6 +419,9 @@ body.imported #dlTxt, body.imported .fixes, body.imported #original { display: n
   .sb-main .lbl { display: none; }
   .sb-main .position { flex: 1; overflow: hidden; text-overflow: ellipsis; }
   .sb-main .position { min-width: 0; font-size: 14px; }
+  .unit-field input[type=number] { width: 3.3em; }
+  .scorebar .volume { flex: 1 1 100%; }
+  .scorebar .volume input[type=range] { flex: 1; width: auto; }
   .scorebar .play { min-width: 0; padding: 0 14px; }
   #moreToggle { display: inline-flex; }
   .sb-more { display: none; }

@@ -11,8 +11,8 @@ pouvez lire, écouter, corriger et exporter.
 - **Guitare seule ou piano seul** : il relève les notes réellement jouées, avec un modèle
   spécialisé pour chaque instrument.
 - **Chansons complètes** (groupe, orchestre, chant) : il reconnaît les instruments, trouve la
-  mélodie principale (le chant quand il y en a) et réarrange mélodie, basse et accords pour une
-  seule guitare.
+  mélodie principale (le chant quand il y en a ; sinon l'instrument qui ressort dans chaque
+  passage) et réarrange mélodie, basse et accords pour une seule guitare.
 - **Des doigtés de guitariste** : positions réglées sur des enregistrements où la corde jouée
   est connue, vérification que la main gauche a le temps de chaque déplacement, harmoniques
   naturelles, accords égrenés, notes liées et frappes quand elles s'entendent.
@@ -23,8 +23,8 @@ pouvez lire, écouter, corriger et exporter.
 - **Une bibliothèque sur votre disque** : recherche, filtres, renommage, import de fichiers
   Guitar Pro / MusicXML / alphaTex, et transfert d'une transcription vers un autre ordinateur
   sous forme de fichier `.guitab`.
-- **Lecture** avec curseur, vitesse, métronome et boucle ; export Guitar Pro, MIDI, texte, ou
-  impression.
+- **Lecture** avec curseur, vitesse de 25 à 200 %, volume, métronome et boucle ; export Guitar
+  Pro, PDF, MIDI, texte, ou impression.
 - Interface en français, anglais, espagnol, portugais, allemand et japonais.
 
 Tout se passe sur votre ordinateur. Rien n'est envoyé ; seuls les liens YouTube utilisent

@@ -42,6 +42,9 @@ def main() -> int:
     two = commands.add_parser("download")
     two.add_argument("--url", required=True)
     two.add_argument("--out", type=Path, required=True)
+    three = commands.add_parser("salience")
+    three.add_argument("--analysis", type=Path, required=True)
+    three.add_argument("--recording", type=Path, required=True)
     commands.add_parser("info")
     commands.add_parser("fetch")
     args = parser.parse_args()
@@ -62,7 +65,10 @@ def main() -> int:
         emit(event="done", failed=failed)
         return 0
     try:
-        if args.command == "download":
+        if args.command == "salience":
+            from .analyze import add_salience
+            emit(event="done", changed=add_salience(args.analysis, args.recording))
+        elif args.command == "download":
             emit(event="progress", step="download", fraction=0.01)
             path, title = audio.download_youtube(args.url, args.out)
             emit(event="done", file=path.name, title=title)

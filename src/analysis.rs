@@ -13,7 +13,7 @@ use crate::codes::{Message, WARN_LEGACY};
 use crate::note::Note;
 
 pub const FILE: &str = "analysis.json";
-const VERSIONS: [i64; 2] = [2, 3];
+const VERSIONS: [i64; 3] = [2, 3, 4];
 
 /// A JSON object kept in document order.
 #[derive(Clone, Debug)]
@@ -117,6 +117,10 @@ pub struct Analysis {
     pub instruments: Option<Ordered<f64>>,
     #[serde(default, deserialize_with = "or_default")]
     pub tracks: Ordered<Option<Vec<Note>>>,
+    /// True when the velocity of the tracks' notes is how much they stand out in the
+    /// recording (older analyses give every note the same).
+    #[serde(default, deserialize_with = "truthy")]
+    pub salience: bool,
     #[serde(default, deserialize_with = "or_default")]
     pub percussion: Vec<Note>,
     /// Per solo-guitar note: attack, arrival, rise, wobble.

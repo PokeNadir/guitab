@@ -150,7 +150,7 @@ fn cases() {
             report.check(&name, "expected_error", &json!(true), &json!(fails));
             return;
         }
-        if result.get("schema") != Some(&json!(2)) {
+        if result.get("schema") != Some(&json!(3)) {
             report.check(&name, "no_result", &json!(true), &json!(false));
             return;
         }

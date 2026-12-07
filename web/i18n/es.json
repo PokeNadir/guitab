@@ -26,6 +26,8 @@
   "player.bar": "Compás",
   "player.speed": "Velocidad",
   "player.speedAria": "Velocidad de reproducción",
+  "player.volume": "Volumen",
+  "player.volumeAria": "Volumen de la reproducción",
   "player.more": "Más",
   "player.sound": "Sonido",
   "player.soundAria": "Sonido de la guitarra",

@@ -28,6 +28,8 @@
   "player.bar": "Takt",
   "player.speed": "Tempo",
   "player.speedAria": "Wiedergabetempo",
+  "player.volume": "Lautstärke",
+  "player.volumeAria": "Lautstärke der Wiedergabe",
   "player.more": "Mehr",
   "player.sound": "Klang",
   "player.soundAria": "Gitarrenklang",

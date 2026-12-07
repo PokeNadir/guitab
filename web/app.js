@@ -77,9 +77,12 @@ function paramsChanged() {
   const same = (a, b) => (seconds(a) || 0) === (typeof b === 'number' ? b : (seconds(b) || 0));
   return Math.abs(now.sensitivity - old.sensitivity) > 0.001 || !same(now.start, old.start) || !same(now.end, old.end);
 }
+// Corrections made for one piece (its metre, tempo, grid, octave) say nothing about the next
+// one: carried over, a 4/4 forced on one song wrote every later song in 4/4.
+const PER_SONG = { meter: 'auto', tempo: 'auto', grid: 'auto', octave: 'auto' };
 function remember() {
   // les choix d'instruments sont propres à un morceau : ils ne sont pas repris pour le suivant
-  try { localStorage.setItem(STORE, JSON.stringify({ options: { ...getOptions(), source: 'auto', tracks: '' }, sensitivity: $('sensitivity').value })); } catch (e) {}
+  try { localStorage.setItem(STORE, JSON.stringify({ options: { ...getOptions(), ...PER_SONG, source: 'auto', tracks: '' }, sensitivity: $('sensitivity').value })); } catch (e) {}
 }
 
 function refresh() {
@@ -251,6 +254,7 @@ $('form').addEventListener('submit', async ev => {
   $('result').hidden = true;
   state.result = null;
   leaveImported();
+  setOptions(PER_SONG);
   setBusy(true);
   showProgress(M(f ? 'progress.uploadFile' : 'progress.uploadLink'), 0, Date.now());
   try {
@@ -660,7 +664,7 @@ function initAlphaTab() {
   api.playbackRangeChanged.on(e => showSelection(!!e.playbackRange));
   api.scoreLoaded.on(score => { totalBars = score.masterBars.length; showPosition(1); applyInstrument(); });
   api.playedBeatChanged.on(beat => showPosition(beat.voice.bar.index + 1));
-  api.playerReady.on(() => { $('play').disabled = false; $('stop').disabled = false; });
+  api.playerReady.on(() => { $('play').disabled = false; $('stop').disabled = false; api.playbackSpeed = speedRatio(); applyVolume(); });
   api.soundFontLoaded.on(() => { $('play').disabled = false; $('stop').disabled = false; });
   api.playerStateChanged.on(e => {
     api.settings.player.scrollMode = e.state === 1 ? alphaTab.ScrollMode.Continuous : alphaTab.ScrollMode.Off;
@@ -760,7 +764,29 @@ original.addEventListener('loadedmetadata', () => { if (isFinite(original.durati
 original.addEventListener('timeupdate', () => { $('origSeek').value = original.currentTime; $('origTime').textContent = clock(original.currentTime); });
 original.addEventListener('emptied', () => { $('origSeek').value = 0; $('origTime').textContent = '0:00'; $('origPlay').classList.remove('is-playing'); });
 $('origSeek').addEventListener('input', e => { original.currentTime = +e.target.value; });
-$('speed').addEventListener('change', e => { if (api) api.playbackSpeed = +e.target.value; });
+// Speed: any whole percentage from 25 to 200, typed or stepped by 5.
+function speedRatio() {
+  const typed = Math.round(+$('speed').value);
+  const percent = Number.isFinite(typed) && typed > 0 ? Math.min(200, Math.max(25, typed)) : 100;
+  if (String(percent) !== $('speed').value) $('speed').value = percent;
+  return percent / 100;
+}
+$('speed').addEventListener('change', () => { const ratio = speedRatio(); if (api) api.playbackSpeed = ratio; });
+
+// Volume: kept from one launch to the next; also sets the level of the original recording.
+const VOLUME_STORE = 'guitab.volume';
+function volumeRatio() { return Math.min(100, Math.max(0, +$('volume').value || 0)) / 100; }
+function applyVolume() {
+  const ratio = volumeRatio();
+  if (api) api.masterVolume = ratio;
+  $('audio').volume = ratio;
+}
+try { const kept = localStorage.getItem(VOLUME_STORE); if (kept != null && kept !== '') $('volume').value = kept; } catch (e) {}
+applyVolume();
+$('volume').addEventListener('input', () => {
+  applyVolume();
+  try { localStorage.setItem(VOLUME_STORE, $('volume').value); } catch (e) {}
+});
 $('metronome').addEventListener('change', e => { if (api) api.metronomeVolume = e.target.checked ? 1 : 0; });
 $('tuning').addEventListener('change', showTuningNotes);
 $('loop').addEventListener('change', e => { if (api) api.isLooping = e.target.checked; });
@@ -853,7 +879,6 @@ $('openHelp').addEventListener('click', () => $('helpDialog').showModal());
 // Listes dont les libellés dépendent de la langue (les valeurs, elles, ne changent pas).
 function labelChoices() {
   const tunings = (state.info && state.info.tunings) || [];
-  [...$('speed').options].forEach(o => { o.textContent = I18N.percent(+o.value); });
   const banks = { gu: 'GeneralUser', ms: 'MuseScore', sv: t('sound.light') };
   [...$('sound').options].forEach(o => {
     const [bank, program] = o.value.split('-');
@@ -910,7 +935,7 @@ I18N.onChange(translatePage);
   }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
-  setOptions({ ...info.defaults, ...(saved && saved.options) });
+  setOptions({ ...info.defaults, ...(saved && saved.options), ...PER_SONG });
   welcomeIfFirstLaunch(() => { if (info.setup_needed) openSetup(); });
   if (saved && saved.sensitivity) setParams({ sensitivity: saved.sensitivity });
   // reprise après un rechargement de la page

@@ -11,7 +11,8 @@ correct and export.
 - **Solo guitar or piano recordings**: transcribes the notes actually played, with a dedicated
   model for each instrument.
 - **Full songs** (band, orchestra, vocals): recognises the instruments, finds the main melody
-  (the vocal line when there is one), and rearranges melody, bass and chords for one guitar.
+  (the vocal line when there is one; otherwise the instrument that stands out in each passage),
+  and rearranges melody, bass and chords for one guitar.
 - **Fingering a guitarist would choose**: positions tuned on recordings where the string
   actually played is known, a check that the left hand has time for every position change,
   natural harmonics, rolled chords, slurs and percussive hits where they can be heard.
@@ -20,8 +21,8 @@ correct and export.
 - **Fix it by hand**: click a beat, change the frets on its six strings, undo and redo.
 - **A library on your disk**: search, filter, rename, import Guitar Pro / MusicXML / alphaTex
   files, and move a transcription to another computer as a `.guitab` file.
-- **Playback** with a moving cursor, speed control, metronome and loop; export to Guitar Pro,
-  MIDI, text, or print.
+- **Playback** with a moving cursor, speed from 25 to 200 %, volume, metronome and loop;
+  export to Guitar Pro, PDF, MIDI, text, or print.
 - Interface in English, French, Spanish, Portuguese, German and Japanese.
 
 Everything runs locally. Nothing is uploaded; only YouTube links need the Internet.

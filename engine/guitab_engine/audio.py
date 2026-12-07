@@ -517,6 +517,54 @@ def detect_tracks(wav: Path) -> tuple[dict[str, list[Note]], list[Note]]:
     return on_best_device(run)
 
 
+#: A note's velocity once measured by `note_salience`: this many times the median is 1.
+SALIENCE_RANGE = 8.0
+
+
+def note_salience(wav: Path, tracks: dict[str, list[Note]]) -> dict[str, list[Note]]:
+    """How much each note stands out in the recording.
+
+    The instrument model gives every note the same strength, so nothing says which line
+    carries the tune. Here each note gets the energy the recording really holds at its
+    pitch and overtones while it sounds, relative to the median note of the piece
+    (velocity 1 = `SALIENCE_RANGE` times the median). A lead line stands well above the
+    accompaniment by that measure, whatever instrument plays it."""
+    import librosa
+
+    if not any(tracks.values()):
+        return tracks
+    sr, hop, per_octave, lowest = 22050, 512, 36, 24
+    y, _ = librosa.load(str(wav), sr=sr, mono=True)
+    spec = np.abs(librosa.cqt(y, sr=sr, hop_length=hop, fmin=librosa.midi_to_hz(lowest),
+                              n_bins=8 * per_octave - 12, bins_per_octave=per_octave)).astype(np.float32)
+    # each band relative to its usual level in the piece: otherwise low notes, which hold
+    # the most energy, always pass for the ones that stand out
+    spec /= np.median(spec, axis=1, keepdims=True) + 1e-4 * float(np.mean(spec))
+    n_bins, n_frames = spec.shape
+    overtones = [(0.8 ** (h - 1), int(round(per_octave * np.log2(h)))) for h in range(1, 7)]
+
+    def energy(note: Note) -> float:
+        a = int(note.start * sr / hop)
+        if a >= n_frames:
+            return 0.0
+        b = min(n_frames, max(a + 2, int(min(note.end, note.start + 0.6) * sr / hop)))
+        base = (note.pitch - lowest) * (per_octave // 12)
+        total = 0.0
+        for weight, offset in overtones:
+            k = base + offset
+            if 1 <= k < n_bins - 1:
+                total += weight * float(np.mean(np.max(spec[k - 1:k + 2, a:b], axis=0)))
+        return total
+
+    measured = {name: [energy(n) for n in found] for name, found in tracks.items()}
+    heard = [e for values in measured.values() for e in values if e > 0]
+    if not heard:
+        return tracks
+    unit = float(np.median(heard)) * SALIENCE_RANGE
+    return {name: [Note(n.start, n.end, n.pitch, min(1.0, e / unit)) for n, e in zip(found, measured[name])]
+            for name, found in tracks.items()}
+
+
 def note_features(wav: Path, notes: list[Note]) -> list[list[float]]:
     """Playing hints, note by note, measured in the audio around each note:
 

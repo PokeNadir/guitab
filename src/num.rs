@@ -83,6 +83,101 @@ pub fn diff(v: &[f64]) -> Vec<f64> {
 }
 
 /// `int(np.bincount(values % modulo, minlength=modulo).argmax())`, 0 when empty.
+/// One entry per beat. A tracker sometimes skips beats (the gap spans two or more) or
+/// adds one (two short gaps make a beat); the grid counts one beat per entry, so either
+/// squeezes or stretches the music written there. Returns the repaired beats and the
+/// downbeat indices moved to match, or None when nothing had to change.
+pub fn steady_beats(times: &[f64], downbeats: &[i64]) -> Option<(Vec<f64>, Vec<i64>)> {
+    if times.len() < 4 {
+        return None;
+    }
+    let gaps = diff(times);
+    let typical = median(gaps.clone());
+    if typical <= 0.0 {
+        return None;
+    }
+    // the beat length around gap `i`, from the neighbours that look like single beats
+    let local = |i: usize| -> f64 {
+        let near: Vec<f64> = gaps[i.saturating_sub(8)..(i + 9).min(gaps.len())]
+            .iter()
+            .copied()
+            .filter(|g| (0.7 * typical..=1.4 * typical).contains(g))
+            .collect();
+        if near.len() >= 3 {
+            median(near)
+        } else {
+            typical
+        }
+    };
+    let one_beat = |sum: f64, beat: f64| (0.75 * beat..=1.3 * beat).contains(&sum);
+
+    let mut keep = vec![true; times.len()];
+    for i in 0..gaps.len() {
+        let beat = local(i);
+        if gaps[i] >= 0.65 * beat || !keep[i] || !keep[i + 1] {
+            continue;
+        }
+        // a short gap: the beat on one of its sides is extra
+        let before = (i > 0 && keep[i - 1])
+            .then(|| gaps[i - 1] + gaps[i])
+            .filter(|s| one_beat(*s, beat));
+        let after = (i + 1 < gaps.len())
+            .then(|| gaps[i] + gaps[i + 1])
+            .filter(|s| one_beat(*s, beat));
+        match (before, after) {
+            (Some(b), Some(a)) if (b - beat).abs() <= (a - beat).abs() => keep[i] = false,
+            (Some(_), None) => keep[i] = false,
+            (_, Some(_)) => keep[i + 1] = false,
+            _ => {}
+        }
+    }
+    // the first and last beats anchor the grid
+    keep[0] = true;
+    keep[times.len() - 1] = true;
+
+    let kept: Vec<usize> = (0..times.len()).filter(|i| keep[*i]).collect();
+    let mut steady = Vec::with_capacity(times.len());
+    let mut moved = vec![None; times.len()];
+    let mut changed = kept.len() != times.len();
+    for (n, i) in kept.iter().enumerate() {
+        if n > 0 {
+            let (from, to) = (times[kept[n - 1]], times[*i]);
+            let gap = to - from;
+            let beat = local(kept[n - 1].min(gaps.len() - 1));
+            let count = (gap / beat).round() as usize;
+            if gap > 1.6 * beat && count >= 2 {
+                steady.extend((1..count).map(|k| from + gap * k as f64 / count as f64));
+                changed = true;
+            }
+        }
+        moved[*i] = Some(steady.len() as i64);
+        steady.push(times[*i]);
+    }
+    if !changed {
+        return None;
+    }
+    let mut down: Vec<i64> = downbeats
+        .iter()
+        .filter_map(|d| usize::try_from(*d).ok().and_then(|d| moved.get(d).copied().flatten()))
+        .collect();
+    down.dedup();
+    Some((steady, down))
+}
+
+/// Beats in a bar, from the spacing most downbeats share; None when they disagree.
+pub fn bar_length(downbeats: &[i64]) -> Option<i64> {
+    let spans: Vec<i64> = downbeats.windows(2).map(|w| w[1] - w[0]).collect();
+    if spans.len() < 4 {
+        return None;
+    }
+    let mut counts: std::collections::BTreeMap<i64, usize> = std::collections::BTreeMap::new();
+    for span in &spans {
+        *counts.entry(*span).or_default() += 1;
+    }
+    let (length, count) = counts.into_iter().max_by_key(|(length, count)| (*count, -*length))?;
+    (2 * count >= spans.len() && length > 0).then_some(length)
+}
+
 pub fn common_phase(values: &[i64], modulo: i64) -> i64 {
     if values.is_empty() || modulo <= 0 {
         return 0;
@@ -130,4 +225,58 @@ pub fn argmin(v: &[f64]) -> usize {
         }
     }
     best
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn beats(gaps: &[f64]) -> Vec<f64> {
+        let mut t = 1.0;
+        let mut out = vec![t];
+        for g in gaps {
+            t += g;
+            out.push(t);
+        }
+        out
+    }
+
+    #[test]
+    fn steady_beats_are_left_alone() {
+        assert!(steady_beats(&beats(&[0.5; 12]), &[0, 4, 8, 12]).is_none());
+    }
+
+    #[test]
+    fn a_skipped_beat_is_put_back() {
+        let mut gaps = vec![0.5; 12];
+        gaps[5] = 1.0;
+        let (steady, down) = steady_beats(&beats(&gaps), &[0, 4, 8, 12]).unwrap();
+        assert_eq!(steady.len(), 14);
+        assert!(diff(&steady).iter().all(|g| (g - 0.5).abs() < 1e-9));
+        // downbeats after the gap move by the beat put back
+        assert_eq!(down, vec![0, 4, 9, 13]);
+    }
+
+    #[test]
+    fn an_extra_beat_is_removed() {
+        let mut gaps = vec![0.5; 12];
+        gaps.splice(6..7, [0.2, 0.3]);
+        let (steady, _) = steady_beats(&beats(&gaps), &[]).unwrap();
+        assert_eq!(steady.len(), 13);
+        assert!(diff(&steady).iter().all(|g| (g - 0.5).abs() < 1e-9));
+    }
+
+    #[test]
+    fn a_long_silence_is_counted_in_beats() {
+        let mut gaps = vec![0.5; 12];
+        gaps[3] = 6.8;
+        let (steady, _) = steady_beats(&beats(&gaps), &[]).unwrap();
+        assert_eq!(steady.len(), 13 + 13);
+    }
+
+    #[test]
+    fn bar_length_follows_most_downbeats() {
+        assert_eq!(bar_length(&[0, 3, 6, 9, 12, 16]), Some(3));
+        assert_eq!(bar_length(&[0, 3, 7, 9, 14, 20]), None);
+    }
 }

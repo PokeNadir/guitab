@@ -8,6 +8,7 @@ mod edits;
 mod fingering;
 mod install;
 mod jobs;
+mod lead;
 mod melody;
 mod note;
 mod num;

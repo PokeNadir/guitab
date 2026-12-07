@@ -20,7 +20,7 @@ log = logging.getLogger("guitab")
 
 MAX_MINUTES = 12            # beyond this the user must pick an excerpt
 MIN_SECONDS = 3
-ANALYSIS_VERSION = 3
+ANALYSIS_VERSION = 4
 
 
 def _pack(notes: list[Note] | None) -> list | None:
@@ -117,6 +117,7 @@ def analyze(src: Path, job_dir: Path, *, sensitivity: float = 0.5, start: float 
         instruments: dict[str, int] | None = None
         notes["chant"] = notes["guitare"] = notes["piano"] = None
         tracks: dict[str, list[Note]] = {}
+        salience = False
         drums: list[Note] = []
         features: list[list[float]] = []
         if audio.tracks_model_available():
@@ -130,6 +131,12 @@ def analyze(src: Path, job_dir: Path, *, sensitivity: float = 0.5, start: float 
             except Exception:
                 log.warning("instrument recognition failed", exc_info=True)
                 warn("tracks_failed")
+            if tracks:
+                try:
+                    tracks = audio.note_salience(wav, tracks)
+                    salience = True
+                except Exception:
+                    log.warning("note salience unavailable", exc_info=True)
         if audio.guitar_model_available():
             # Both models always run, so a wrong instrument guess can be corrected afterwards
             # without analysing again.
@@ -160,6 +167,7 @@ def analyze(src: Path, job_dir: Path, *, sensitivity: float = 0.5, start: float 
         "melody_confidence": None if melody_confidence is None else round(melody_confidence, 3),
         "instruments": instruments,
         "tracks": {name: _pack(found) for name, found in tracks.items()},
+        "salience": salience,
         "percussion": _pack(drums),
         "guitar_features": features,
         "notes": {k: _pack(v) for k, v in notes.items()},
@@ -168,3 +176,19 @@ def analyze(src: Path, job_dir: Path, *, sensitivity: float = 0.5, start: float 
     progress("writing", 0.97)
     (job_dir / "analysis.json").write_text(json.dumps(analysis), encoding="utf-8")
     return analysis
+
+
+def add_salience(analysis_path: Path, recording: Path) -> bool:
+    """Measures note salience for an analysis made before it existed, without running the
+    models again. Returns False when there is nothing to measure."""
+    analysis = json.loads(analysis_path.read_text(encoding="utf-8"))
+    tracks = {name: [Note(*n) for n in found or []] for name, found in (analysis.get("tracks") or {}).items()}
+    if analysis.get("salience") or not any(tracks.values()):
+        return False
+    analysis["tracks"] = {name: _pack(found) for name, found in audio.note_salience(recording, tracks).items()}
+    analysis["salience"] = True
+    analysis["version"] = ANALYSIS_VERSION
+    scratch = analysis_path.with_suffix(".json.part")
+    scratch.write_text(json.dumps(analysis), encoding="utf-8")
+    scratch.replace(analysis_path)
+    return True
