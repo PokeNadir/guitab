@@ -176,6 +176,18 @@ pub const SETUP_FAILED: &str = "setup_failed";
 /// Params: `step`.
 pub const NETWORK: &str = "network";
 
+// ---------------------------------------------------------------- application update
+// No sentence in the reference implementation: updating from inside came with this version.
+
+/// 409 — an analysis, a setup or another update is running: the update waits for it.
+pub const UPDATE_BUSY: &str = "update_busy";
+/// 409 — this copy cannot replace itself (run from the source folder, or its folder cannot
+/// be written): the new version has to be downloaded by hand.
+pub const UPDATE_MANUAL: &str = "update_manual";
+/// 500 — the update could not be read, unpacked or put in place; nothing was changed
+/// that prevents the installed version from starting.
+pub const UPDATE_FAILED: &str = "update_failed";
+
 // ---------------------------------------------------------------- library
 // No sentence in the reference implementation: the library came with this version.
 

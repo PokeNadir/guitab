@@ -25,7 +25,8 @@ correct and export.
   export to Guitar Pro, PDF, MIDI, text, or print.
 - Interface in English, French, Spanish, Portuguese, German and Japanese.
 
-Everything runs locally. Nothing is uploaded; only YouTube links need the Internet.
+Everything runs locally. Nothing is uploaded; the Internet is only used for YouTube links and
+to look for a newer version of Guitab.
 
 ## What it does not do
 
@@ -47,6 +48,10 @@ Guitab is a small program (under 3 MB) that installs its analysis engine on firs
 1. Download the latest release for your system and unzip it anywhere.
 2. Start `Guitab`. A setup screen lists what is missing and installs it: about 6 GB of models
    and libraries, 10 to 30 minutes, once.
+
+Later versions install from inside the application: a button appears at the top when one is
+published, and Help has “Check for updates”. Your tablatures, settings and the analysis engine
+are kept.
 
 You need **Python 3.11 to 3.13** and **FFmpeg**; on Windows the setup screen can install both
 for you. **Git with Git LFS** is needed for instrument recognition (Guitab works without it,

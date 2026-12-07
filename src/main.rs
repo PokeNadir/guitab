@@ -15,6 +15,7 @@ mod num;
 mod options;
 mod render;
 mod server;
+mod update;
 mod window;
 mod worker;
 
@@ -209,12 +210,35 @@ fn run_server(args: &Args, front: Front) -> Result<(), String> {
         .value("--web")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("web"));
-    let listener = match args.value("--port") {
-        Some(port) => {
+    // started by the version it replaces: takes over its port once it is gone, and the
+    // page still open there reloads itself
+    let restarted: Option<u16> = std::env::var(update::RESTARTED).ok().and_then(|port| port.parse().ok());
+    std::env::remove_var(update::RESTARTED);
+    let front = match front {
+        Front::Browser if restarted.is_some() => Front::None,
+        front => front,
+    };
+    let take_over = |port: u16| {
+        (0..150)
+            .find_map(|_| {
+                let bound = TcpListener::bind(("127.0.0.1", port)).ok();
+                if bound.is_none() {
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+                bound
+            })
+            .ok_or(format!("port {port} is still in use"))
+    };
+    let listener = match (args.value("--port"), restarted) {
+        (Some(port), restarted) => {
             let port: u16 = port.parse().map_err(|_| "--port: not a port number".to_string())?;
-            TcpListener::bind(("127.0.0.1", port)).map_err(|e| format!("port {port}: {e}"))?
+            match restarted {
+                Some(_) => take_over(port)?,
+                None => TcpListener::bind(("127.0.0.1", port)).map_err(|e| format!("port {port}: {e}"))?,
+            }
         }
-        None => {
+        (None, Some(port)) => take_over(port)?,
+        (None, None) => {
             if already_running(FIRST_PORT) {
                 let address = format!("http://127.0.0.1:{FIRST_PORT}");
                 println!("Guitab is already running: {address}");
@@ -236,6 +260,7 @@ fn run_server(args: &Args, front: Front) -> Result<(), String> {
     };
     let address = format!("http://{}", listener.local_addr().map_err(|e| e.to_string())?);
     let app = server::App::new(&root, jobs_dir, web);
+    app.update.clean();
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

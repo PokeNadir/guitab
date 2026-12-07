@@ -30,6 +30,7 @@ use crate::install::{Needs, Request as SetupRequest, Setup, Torch};
 use crate::jobs::{self, now, source_file, write_atomic, Entry, Job, Status, Store};
 use crate::note::is_youtube_url;
 use crate::options::{Options, METERS};
+use crate::update::{Update, VERSION};
 use crate::worker::{Capabilities, Outcome, Worker};
 
 const MAX_UPLOAD: u64 = 2 * 1024 * 1024 * 1024;
@@ -52,6 +53,7 @@ pub struct App {
     /// What the engine can do, with the count of finished setups it was asked at.
     capabilities: Mutex<Option<(u64, Capabilities)>>,
     pub setup: Arc<Setup>,
+    pub update: Update,
 }
 
 type Shared = Arc<App>;
@@ -101,6 +103,7 @@ impl App {
         let log = store.dir.join("guitab.log");
         Arc::new(App {
             setup: Setup::new(root, &web, &store.dir, None),
+            update: Update::new(root),
             worker: Worker::new(root, log.clone()),
             store,
             web,
@@ -539,6 +542,7 @@ async fn info(State(app): State<Shared>) -> Api {
     tunings.push(json!({ "id": "auto" }));
     ok(json!({
         "app": "guitab",
+        "version": VERSION,
         "engine": capabilities.is_some(),
         "setup_needed": needs.setup() || capabilities.is_none(),
         "ffmpeg": caps.ffmpeg,
@@ -555,6 +559,73 @@ async fn info(State(app): State<Shared>) -> Api {
         "meters": METERS.iter().map(|m| m.0).collect::<Vec<_>>(),
         "defaults": Options::default(),
     }))
+}
+
+// ------------------------------------------------------------------ application update
+
+/// Latest published version; `?fresh` asks GitHub again.
+async fn update_status(State(app): State<Shared>, request: Request) -> Api {
+    let fresh = request.uri().query().is_some_and(|query| query.contains("fresh"));
+    let checker = app.clone();
+    let status = tokio::task::spawn_blocking(move || checker.update.status(fresh))
+        .await
+        .map_err(|e| app.server_error("update check", e))?;
+    ok(status)
+}
+
+/// Replacing or restarting the program would cut an analysis or a setup short.
+fn update_allowed(app: &App) -> Result<(), ApiError> {
+    let working = app.setup.is_running()
+        || app.worker.active.load(std::sync::atomic::Ordering::SeqCst) > 0
+        || app.store.any_busy();
+    match working {
+        true => Err(ApiError::new(409, UPDATE_BUSY)),
+        false => Ok(()),
+    }
+}
+
+async fn update_install(State(app): State<Shared>) -> Api {
+    update_allowed(&app)?;
+    let installer = app.clone();
+    let outcome = tokio::task::spawn_blocking(move || installer.update.install())
+        .await
+        .map_err(|e| app.server_error("update", e))?;
+    match outcome {
+        Ok(version) => {
+            app.log(&format!("INFO version {version} installed over {VERSION}"));
+            ok(json!({ "installed": version }))
+        }
+        Err(code) => {
+            app.log(&format!("WARNING update failed: {code}"));
+            let status = match code {
+                NETWORK => 502,
+                UPDATE_BUSY | UPDATE_MANUAL => 409,
+                _ => 500,
+            };
+            Err(ApiError::new(status, code))
+        }
+    }
+}
+
+/// Starts the version just installed on this server's port, then ends this process.
+async fn update_restart(State(app): State<Shared>, request: Request) -> Api {
+    update_allowed(&app)?;
+    let port = request
+        .headers()
+        .get("host")
+        .and_then(|host| host.to_str().ok())
+        .and_then(|host| host.rsplit_once(':'))
+        .and_then(|(_, port)| port.parse::<u16>().ok())
+        .ok_or_else(|| ApiError::new(400, BAD_REQUEST))?;
+    app.update.restart(port).map_err(|code| ApiError::new(500, code))?;
+    app.log("INFO restarting after an update");
+    let closing = app.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await; // lets the answer leave
+        closing.stop_work().await;
+        std::process::exit(0);
+    });
+    ok(json!({ "restarting": true }))
 }
 
 async fn transcribe(State(app): State<Shared>, request: Request) -> Api {
@@ -1375,6 +1446,9 @@ pub fn router(app: Shared) -> Router {
         .route("/api/info", get(info))
         .route("/api/setup", get(setup_status).post(setup_start))
         .route("/api/setup/cancel", post(setup_cancel))
+        .route("/api/update", get(update_status))
+        .route("/api/update/install", post(update_install))
+        .route("/api/update/restart", post(update_restart))
         .route("/api/transcribe", post(transcribe).layer(DefaultBodyLimit::disable()))
         .route("/api/jobs", get(history))
         .route(

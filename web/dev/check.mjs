@@ -39,7 +39,7 @@ const holes = s => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().j
   }
   // toute clé citée dans la page ou le code doit exister ; toute clé du fichier doit servir
   const html = fs.readFileSync(path.join(HERE, '..', 'index.html'), 'utf8');
-  const js = ['app.js', 'i18n.js', 'library.js'].map(f => fs.readFileSync(path.join(HERE, '..', f), 'utf8')).join('\n');
+  const js = ['app.js', 'i18n.js', 'library.js', 'setup.js', 'update.js', 'export.js', 'welcome.js'].map(f => fs.readFileSync(path.join(HERE, '..', f), 'utf8')).join('\n');
   const used = new Set();
   for (const m of html.matchAll(/data-i18n="([^"]+)"/g)) used.add(m[1]);
   for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) m[1].split(',').forEach(p => used.add(p.split(':')[1].trim()));
@@ -435,6 +435,31 @@ async function run(lang, device) {
   await evaluate(`document.getElementById('tabAscii').click()`); await step('12-texte');
   await evaluate(`document.getElementById('tabScore').click()`);
   if (!phone) { await evaluate(`document.getElementById('exportMenu').open = true`); await step('12-export'); await evaluate(`document.getElementById('exportMenu').open = false`); }
+  // ---- barre de lecture : une seule rangée à toutes les largeurs d'ordinateur (1536 = écran 1920 à 125 %),
+  //      sélection et original compris, à partir de 1366 px, et le menu « Exporter » toujours entier dans la fenêtre
+  if (!phone) {
+    await evaluate(`document.getElementById('original').hidden = false; document.getElementById('selClear').hidden = false`);
+    const slack = [];
+    for (const width of [1001, 1100, 1280, 1366, 1440, 1441, 1530, 1531, 1536, 1600, 1760, 1761, 1860, 1861, 1920]) {
+      await send('Emulation.setDeviceMetricsOverride', { ...DEVICES.desk, width });
+      await evaluate(`document.getElementById('exportMenu').open = true`);
+      await sleep(120);
+      const bar = await evaluate(`(() => {
+        const items = [...document.querySelectorAll('.sb-main > *, .sb-more > *')].filter(e => e.getBoundingClientRect().width > 0 && !e.classList.contains('grow'));
+        const middle = e => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); };
+        const list = document.querySelector('#exportMenu .menu-list').getBoundingClientRect();
+        const first = middle(items[0]);
+        return { rows: new Set(items.map(middle)).size, wrapped: items.filter(e => middle(e) !== first).map(e => e.id || e.className).join(' '), slack: Math.round(document.querySelector('.scorebar .grow').getBoundingClientRect().width),
+          inside: list.left >= 0 && list.right <= innerWidth };
+      })()`);
+      await evaluate(`document.getElementById('exportMenu').open = false`);
+      expect(bar.rows === 1 || width < 1366, `barre de lecture sur ${bar.rows} rangées à ${width} px (${bar.wrapped})`);
+      expect(bar.inside, `menu Exporter hors de la fenêtre à ${width} px`);
+      slack.push(`${width}: ${bar.slack}`);
+    }
+    notes.push('marge de la barre de lecture (px) : ' + slack.join(', '));
+    await send('Emulation.setDeviceMetricsOverride', DEVICES.desk);
+  }
   where = `[${tag} fin]`;
   await sleep(200);
 }

@@ -210,7 +210,7 @@ fn venv_python(root: &Path) -> PathBuf {
 }
 
 /// A command that never opens a console window of its own.
-fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
+pub(crate) fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
     let mut command = Command::new(program);
     command.stdin(Stdio::null());
     #[cfg(windows)]

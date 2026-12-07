@@ -27,8 +27,8 @@ pouvez lire, écouter, corriger et exporter.
   Pro, PDF, MIDI, texte, ou impression.
 - Interface en français, anglais, espagnol, portugais, allemand et japonais.
 
-Tout se passe sur votre ordinateur. Rien n'est envoyé ; seuls les liens YouTube utilisent
-Internet.
+Tout se passe sur votre ordinateur. Rien n'est envoyé ; Internet ne sert qu'aux liens YouTube
+et à la recherche d'une version plus récente de Guitab.
 
 ## Ce qu'il ne fait pas
 
@@ -51,6 +51,10 @@ lancement.
 1. Téléchargez la dernière version pour votre système et décompressez-la où vous voulez.
 2. Lancez `Guitab`. Un écran d'installation liste ce qui manque et l'installe : environ 6 Go
    de modèles et de bibliothèques, 10 à 30 minutes, une seule fois.
+
+Les versions suivantes s'installent depuis l'application : un bouton apparaît en haut quand
+une version est publiée, et l'Aide propose « Rechercher une mise à jour ». Vos tablatures, vos
+réglages et le moteur d'analyse sont conservés.
 
 Il faut **Python 3.11 à 3.13** et **FFmpeg** ; sous Windows, l'écran d'installation peut les
 installer pour vous. **Git avec Git LFS** est nécessaire à la reconnaissance des instruments

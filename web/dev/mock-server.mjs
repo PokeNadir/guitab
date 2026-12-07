@@ -214,11 +214,19 @@ async function api(req, res, url) {
   const method = req.method;
 
   if (url.pathname === '/api/info' && method === 'GET') {
-    return json(res, 200, { app: 'guitab', ffmpeg: !url.searchParams.has('noffmpeg') && !process.env.MOCK_NO_FFMPEG, separation: true,
+    return json(res, 200, { app: 'guitab', version: '0.1.4', ffmpeg: !url.searchParams.has('noffmpeg') && !process.env.MOCK_NO_FFMPEG, separation: true,
       mesures: true, gpu: false, max_minutes: 12,
       tunings: [...Object.entries(TUNINGS).map(([id, strings]) => ({ id, strings })), { id: 'auto' }],
       meters: ['2/4', '3/4', '4/4', '6/8', '9/8', '12/8'], defaults: { ...DEFAULTS } });
   }
+  // mise à jour : ?update dans l'adresse de la page (transmis par le Referer) en propose une
+  if (url.pathname === '/api/update' && method === 'GET') {
+    const offered = /[?&]update/.test(req.headers.referer || '');
+    return json(res, 200, { current: '0.1.4', latest: offered ? '0.2.0' : '0.1.4', available: offered, can_install: !/update=manual/.test(req.headers.referer || ''),
+      installed: null, page: 'https://example.com/releases', error: null });
+  }
+  if (url.pathname === '/api/update/install' && method === 'POST') return json(res, 200, { installed: '0.2.0' });
+  if (url.pathname === '/api/update/restart' && method === 'POST') return json(res, 200, { restarting: true });
   if (url.pathname === '/api/mock/reset' && method === 'POST') { reset(); return json(res, 200, { ok: true }); }
 
   if (url.pathname === '/api/transcribe' && method === 'POST') {

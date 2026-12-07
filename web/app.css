@@ -98,6 +98,7 @@ input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; m
 .source input[type=url] { flex: 1; min-width: 120px; }
 .source #fileName { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .topnav { display: flex; gap: 2px; margin-left: auto; }
+.topnav #updateBadge { color: var(--accent); font-weight: 600; }
 #panelToggle, #newSong { display: none; }
 #themeToggle .i-sun, :root[data-theme="dark"] #themeToggle .i-moon { display: none; }
 :root[data-theme="dark"] #themeToggle .i-sun { display: block; }
@@ -256,6 +257,7 @@ p.help { margin-bottom: 10px; }
 body.editing #score { cursor: pointer; }
 dialog.narrow { width: min(380px, calc(100vw - 32px)); }
 dialog.welcome { width: min(480px, calc(100vw - 32px)); }
+#updateDialog { width: min(480px, calc(100vw - 32px)); }
 .welcome .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .welcome .langs .btn { height: 44px; justify-content: flex-start; }
 .welcome .langs .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-press); font-weight: 600; }
@@ -272,6 +274,8 @@ dialog.welcome { width: min(480px, calc(100vw - 32px)); }
 .at-selection div { background: var(--accent-veil); }
 dialog p { margin-top: 6px; color: var(--ink-2); }
 dialog .help { margin-top: 12px; }
+dialog .version { margin-top: 14px; font-size: 13px; }
+dialog a.btn { text-decoration: none; }
 .strings { display: grid; gap: 6px; margin-top: 14px; }
 .strings label { display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: 12px; }
 .strings .name { color: var(--ink); font-weight: 500; }
@@ -358,16 +362,32 @@ body.imported #importNote { display: block; }
 body.imported .panel fieldset, body.imported #reset, body.imported #editMode, body.imported .view .seg.small, body.imported #dlMidi,
 body.imported #dlTxt, body.imported .fixes, body.imported #original { display: none; }
 
-/* barre de lecture sur une seule rangée : entre deux largeurs, les libellés « Vitesse » et « Son » cèdent
-   la place (les listes gardent leur nom pour les lecteurs d'écran) */
-@media (min-width: 1001px) and (max-width: 1560px) {
+/* barre de lecture sur une seule rangée, sélection et morceau d'origine compris : à mesure que la fenêtre
+   rétrécit, les libellés « Vitesse » et « Son » cèdent la place (les listes gardent leur nom pour les
+   lecteurs d'écran), puis les réglages se resserrent, puis « Mode jeu » se réduit à son icône.
+   1536 px est un écran 1920 affiché à 125 %, 1366 px un portable courant. */
+@media (min-width: 1001px) and (max-width: 1860px) {
   .scorebar .inline .lbl { display: none; }
 }
-/* plus étroit encore : « Mode jeu » se réduit à son icône, pour que la rangée tienne */
-@media (min-width: 1001px) and (max-width: 1400px) {
+@media (min-width: 1001px) and (max-width: 1760px) {
+  .scorebar { gap: 8px; }
+  .scorebar .play { min-width: 112px; }
+  .scorebar #sound { max-width: 140px; text-overflow: ellipsis; }
+  .scorebar .volume input[type=range] { width: 76px; }
+  .original { padding-left: 8px; }
+  .original input[type=range] { width: 64px; }
+  .position { min-width: 0; }
+}
+@media (min-width: 1001px) and (max-width: 1530px) {
   #focusMode span { display: none; }
   #focusMode { width: 36px; padding: 0; }
-  .scorebar { gap: 8px; }
+}
+@media (min-width: 1001px) and (max-width: 1440px) {
+  .scorebar .play { min-width: 96px; }
+  .scorebar #sound { max-width: 130px; }
+  .scorebar .volume input[type=range] { width: 60px; }
+  .original input[type=range] { width: 48px; }
+  .original .time { display: none; }
 }
 /* ---------------------------------------------------------------- écrans étroits */
 @media (max-width: 1000px) {

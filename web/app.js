@@ -815,6 +815,15 @@ $('print').addEventListener('click', () => {
   paintScore('light'); api.print(); paintScore();          // le papier est blanc, quel que soit le thème
 });
 $('exportMenu').addEventListener('click', ev => { if (ev.target.closest('.menu-list')) $('exportMenu').open = false; });
+// le menu s'ouvre du côté où il tient en entier : le bouton peut se trouver à gauche quand la barre passe à la ligne
+$('exportMenu').addEventListener('toggle', () => {
+  const list = $('exportMenu').querySelector('.menu-list');
+  list.style.left = list.style.right = '';
+  if (!$('exportMenu').open) return;
+  const box = list.getBoundingClientRect();
+  if (box.left < 8) { list.style.left = '0'; list.style.right = 'auto'; }
+  else if (box.right > innerWidth - 8) { list.style.left = 'auto'; list.style.right = '0'; }
+});
 document.addEventListener('click', ev => { if (!ev.target.closest('#exportMenu')) $('exportMenu').open = false; });
 function selectTab(which, redraw = true) {
   const score = which === 'score';
@@ -937,6 +946,8 @@ I18N.onChange(translatePage);
   try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
   setOptions({ ...info.defaults, ...(saved && saved.options), ...PER_SONG });
   welcomeIfFirstLaunch(() => { if (info.setup_needed) openSetup(); });
+  if (info.version) put($('appVersion'), M('update.version', { version: info.version }));
+  updateCheck(false);
   if (saved && saved.sensitivity) setParams({ sensitivity: saved.sensitivity });
   // reprise après un rechargement de la page
   let last = null;
