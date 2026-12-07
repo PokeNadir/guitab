@@ -83,6 +83,11 @@ pub fn diff(v: &[f64]) -> Vec<f64> {
 }
 
 /// `int(np.bincount(values % modulo, minlength=modulo).argmax())`, 0 when empty.
+/// Seconds: no tracker follows a beat shorter than this (600 per minute).
+const SHORTEST_BEAT: f64 = 0.1;
+/// Beats `steady_beats` may put back, in one gap and in all.
+const MOST_BEATS_ADDED: usize = 2_000;
+
 /// One entry per beat. A tracker sometimes skips beats (the gap spans two or more) or
 /// adds one (two short gaps make a beat); the grid counts one beat per entry, so either
 /// squeezes or stretches the music written there. Returns the repaired beats and the
@@ -93,9 +98,12 @@ pub fn steady_beats(times: &[f64], downbeats: &[i64]) -> Option<(Vec<f64>, Vec<i
     }
     let gaps = diff(times);
     let typical = median(gaps.clone());
-    if typical <= 0.0 {
+    // an analysis may come from an imported file: beats closer than any music has, or a
+    // gap that would be filled with thousands of them, are left as they are
+    if !(SHORTEST_BEAT..=60.0).contains(&typical) {
         return None;
     }
+    let most = times.len() + MOST_BEATS_ADDED;
     // the beat length around gap `i`, from the neighbours that look like single beats
     let local = |i: usize| -> f64 {
         let near: Vec<f64> = gaps[i.saturating_sub(8)..(i + 9).min(gaps.len())]
@@ -144,8 +152,12 @@ pub fn steady_beats(times: &[f64], downbeats: &[i64]) -> Option<(Vec<f64>, Vec<i
             let (from, to) = (times[kept[n - 1]], times[*i]);
             let gap = to - from;
             let beat = local(kept[n - 1].min(gaps.len() - 1));
-            let count = (gap / beat).round() as usize;
-            if gap > 1.6 * beat && count >= 2 {
+            let count = (gap / beat).round();
+            if gap > 1.6 * beat && count >= 2.0 {
+                if count > MOST_BEATS_ADDED as f64 || steady.len() + count as usize > most {
+                    return None;
+                }
+                let count = count as usize;
                 steady.extend((1..count).map(|k| from + gap * k as f64 / count as f64));
                 changed = true;
             }

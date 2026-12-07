@@ -17,16 +17,23 @@ const CELLS: usize = 80;
 const LONGEST: f64 = 2.0;
 /// What changing instrument costs, in typical passage scores: the lead does not flicker.
 const SWITCH: f64 = 0.6;
+/// Bounds on what is examined: an analysis may come from an imported file.
+const MOST_TRACKS: usize = 64;
+const LONGEST_PIECE: f64 = 3600.0;
 
 /// Score of one instrument over one passage: how much it stands out, how much of the
 /// passage it fills, how high it plays and how close to a single line it stays.
+/// `notes` are sorted by start.
 fn passage_score(notes: &[Note], from: f64) -> f64 {
     let to = from + WINDOW;
-    let mut cells = [0u16; CELLS];
+    // a note counts for LONGEST at most: only those started shortly before can still sound
+    let first = notes.partition_point(|n| n.start <= from - LONGEST);
+    let last = notes.partition_point(|n| n.start < to);
+    let mut cells = [0u32; CELLS];
     let (mut held, mut salience, mut pitch, mut count) = (0.0, 0.0, 0.0, 0);
-    for n in notes {
+    for n in &notes[first..last] {
         let end = n.end.min(n.start + LONGEST);
-        if n.start >= to || end <= from {
+        if end <= from {
             continue;
         }
         let (a, b) = (n.start.max(from) - from, end.min(to) - from);
@@ -54,11 +61,27 @@ fn passage_score(notes: &[Note], from: f64) -> f64 {
 /// notes of each instrument, their velocity being how much they stand out in the
 /// recording. Empty when no instrument has enough notes to lead.
 pub fn lead_notes(tracks: &[&[Note]], duration: f64) -> Vec<Note> {
+    // sorted copies: each passage then looks only at the notes that can sound in it
+    let sorted: Vec<Vec<Note>> = tracks
+        .iter()
+        .take(MOST_TRACKS)
+        .map(|notes| {
+            let mut notes: Vec<Note> = notes
+                .iter()
+                .filter(|n| n.start.is_finite() && n.end.is_finite())
+                .copied()
+                .collect();
+            notes.sort_by(|a, b| a.start.total_cmp(&b.start));
+            notes
+        })
+        .collect();
+    let tracks: Vec<&[Note]> = sorted.iter().map(Vec::as_slice).collect();
     let end = tracks
         .iter()
         .flat_map(|t| t.iter())
         .map(|n| n.end)
-        .fold(duration, f64::max);
+        .fold(duration, f64::max)
+        .clamp(0.0, LONGEST_PIECE);
     let passages = (end / STEP) as usize + 1;
     let mut scores: Vec<Vec<f64>> = tracks
         .iter()
